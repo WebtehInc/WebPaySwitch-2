@@ -1,0 +1,76 @@
+VERSION
+
+  0.1
+
+GENERAL INSTRUCTIONS
+
+  1. this document describes a full message encryption workflow that uses the data key returned
+     by the configure-terminal api call from the basic document
+  2. the document is intended for embedded POS applications where the network stack does not
+     belong to the POS and is thus exposed to a MITM attack through a third party that
+     owns the network stack (ie vending machines, public transportation POSes etc)
+  3. this document assumes that you already have the basic authentication and API calls
+     implemented and functioning and is intended to provide you with a smooth transition
+     to full body encryption
+
+
+THE WORKFLOW
+
+  1. the POS obtains the data key with configure-terminal which is executed without encryption
+      * if you are using generate-temp-mac-key API don't use encryption here either
+  2. for every other message directed to the Switch use encryption as detailed below
+
+
+SPECIFICATION: just encryption
+
+In order for the message encryption to work you must implement the following:
+
+  1. set the Encryption HTTP header to 'InfoSwitch-Terminal-SessionData', ie:
+
+        'Encryption: InfoSwitch-Terminal-SessionData'
+
+  2. generate an IV and encrypt the HTTP body using DESEde/CBC data key and PKCS7 padding, glue those together:
+
+        encrypted_body = "#{iv}#{des_encrypt(clear_body, iv: iv, padding: 'pkcs7')}"
+
+  3. and encode encrypted_body to Base64
+
+  4. IMPORTANT: whatever digest method you are using, you will use the Base64-encoded encrypted_body
+     as the input, *not* the clear_body !
+
+  5. when the response arrives, use the same but reverse process to decrypt:
+
+      1. decode the Base64 encrypted message
+
+      2. extract the *response* IV from the beginning of the encrypted message and decrypt the message using
+         DESEde/CBC data key and PKCS7 padding
+
+           clear_body = des_decrypt(encrypted_body_without_iv, iv: iv, padding: 'pkcs7')}"
+
+      3. you have your clear response!
+
+
+SPECIFICATION: with data compression
+
+  1. First make sure that just encryption works!
+
+  2. Once you have encryption running add the correct qualifier to the encryption HTTP header, for example:
+
+      'Encryption: InfoSwitch-Terminal-SessionData;zlib'
+
+  3. When processing the request compress the body before encrypting it, ie:
+
+      encrypted_body = "#{iv}#{des_encrypt(zlib_deflate(clear_body), iv: iv, padding: 'pkcs7')}"
+
+  4. And do the same, but reverse for responses:
+
+      clear_body = zlib_inflate(des_decrypt(encrypted_body_without_iv, iv: iv, padding: 'pkcs7'))
+
+
+TROUBLESHOOTING ASSISTANCE:
+
+Q: I'm getting an encrypted response I can't unpack
+
+A: This is good news! This means that you got the encryption process right - it's just that the decryption
+needs a bit of work - double check what you did to encrypt the message and make sure that you're doing
+the same thing in reverse to decrypt it.

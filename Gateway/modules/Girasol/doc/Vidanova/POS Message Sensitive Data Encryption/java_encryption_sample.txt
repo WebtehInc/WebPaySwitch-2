@@ -1,0 +1,162 @@
+Below is the example how sensitive data(cvv, track2, pan, expiration date) is encrypted in POS message:
+
+-----------------------------------------------------
+UNENCRYPTED POS REQUEST LOOKS LIKE THIS:
+
+"pos_request": {
+    "application_version": "1.0 Blue Penguin",
+    "authenticity_token": "1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60",
+    "random": "eUYvP/GoD/KMhMS3qPpViw==",
+    "language": "en",
+    "custom": {
+      "foo": "bar"
+    },
+    "amount": 10001,
+    "currency": 840,
+    "systan": 245981,
+    "transaction_type": "authorize",
+    "created_at": "2020-06-24 15:38:22 +0200",
+    "pan": "411111*******1111",
+    "emv_data": {
+      "5F34": "01",
+      "84": "A0000000049999C000010560",
+      "8F": "04",
+      "82": "5800",
+      "95": "0000001000",
+      "9A": "100109",
+      "9C": "00",
+      "9F36": "0001",
+      "9F37": "D8B57618",
+      "9F26": "45B2B2B634ADB290",
+      "9F27": "80",
+      "9F10": "0D10A50003020800C75900000000000000FF",
+      "9F34": "410302",
+      "9F33": "E0F0C8",
+      "9F02": "000000010001",
+      "9F03": "000000000000",
+      "9F08": "0000",
+      "9F09": "0000",
+      "9F1E": "3139343465663534",
+      "9F1A": "0191",
+      "5F2A": "0840",
+      "9F35": "22",
+      "9F41": "1234"
+    },
+    "track2": "411111*******1111=1707***1818341800000",
+    "expiration_date": "1707",
+    "card_data_entry": "emv",
+    "cardholder_authentication": "offline pin",
+    "pos_entry_mode": "051",
+    "terminal": "'Development' 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60"
+}
+-----------------------------------------------------
+
+POS REQUEST WITH SENSITIVE DATA ENCRYPTED LOOKS LIKE THIS:
+
+"pos_request": {
+    "application_version": "1.0 Blue Penguin",
+    "authenticity_token": "1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60",
+    "random": "IMj1hXORhgyIfOAFPmyuuA==",
+    "language": "en",
+    "custom": {
+      "foo": "bar"
+    },
+    "amount": 10001,
+    "currency": 840,
+    "systan": 245981,
+    "transaction_type": "authorize",
+    "created_at": "2020-06-24 15:38:22 +0200",
+    "sensitive_data": "girasol-pos://fmFNrModGE9sFhNrXRy6AgbxY5wkHeR24Ea17/yoY7pJ4lP77BB6EgF1syxiV4Q3O5LXABDasw3UMyMvJune8QP8fvJRYKFw7vgb0TvJFzDuPilHfOYVqN5YLTnKDgGlElp/zcS8dqg=",
+        "emv_data": {
+          "5F34": "01",
+          "84": "A0000000049999C000010560",
+          "8F": "04",
+          "82": "5800",
+          "95": "0000001000",
+          "9A": "100109",
+          "9C": "00",
+          "9F36": "0001",
+          "9F37": "D8B57618",
+          "9F26": "45B2B2B634ADB290",
+          "9F27": "80",
+          "9F10": "0D10A50003020800C75900000000000000FF",
+          "9F34": "410302",
+          "9F33": "E0F0C8",
+          "9F02": "000000010001",
+          "9F03": "000000000000",
+          "9F08": "0000",
+          "9F09": "0000",
+          "9F1E": "3139343465663534",
+          "9F1A": "0191",
+          "5F2A": "0840",
+          "9F35": "22",
+          "9F41": "1234"
+        },
+    "card_data_entry": "emv",
+    "cardholder_authentication": "offline pin",
+    "pos_entry_mode": "051",
+    "terminal": "'Development' 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60"
+}
+-----------------------------------------------------
+This is how it is done in plain Java code
+-----------------------------------------------------
+
+
+import javax.crypto.*;
+import javax.crypto.spec.IvParameterSpec;
+import javax.crypto.spec.SecretKeySpec;
+import java.io.UnsupportedEncodingException;
+import java.security.InvalidAlgorithmParameterException;
+import java.security.InvalidKeyException;
+import java.security.NoSuchAlgorithmException;
+import java.util.Arrays;
+import java.util.Base64;
+
+
+class Scratch {
+    public static void main(String[] args) throws InvalidAlgorithmParameterException, InvalidKeyException, NoSuchPaddingException, NoSuchAlgorithmException, IllegalBlockSizeException, BadPaddingException, UnsupportedEncodingException {
+        final byte[] keyBytes = hex2byte("8ad310f2f1c8256b98f1405ee97ae5e58ad310f2f1c8256b");
+        final SecretKey key = new SecretKeySpec(keyBytes, "DESede");
+        final IvParameterSpec iv = new IvParameterSpec(new byte[8]);
+        final Cipher cipher = Cipher.getInstance("DESede/CBC/PKCS5Padding");
+        final String jsonData = "{\"pan\":\"4111111111111111\",\"track2\":\"4111111111111111=17072011818341800000\",\"expiration_date\":\"1707\"}";
+
+        // Encryption
+        cipher.init(Cipher.ENCRYPT_MODE, key, iv);
+        final byte[] plainTextBytes = jsonData.getBytes("utf-8");
+        final byte[] cipherText = cipher.doFinal(plainTextBytes);
+
+        // Encoded data string, visible in request
+        String expectedEncodedStr = "fmFNrModGE9sFhNrXRy6AgbxY5wkHeR24Ea17/yoY7pJ4lP77BB6EgF1syxiV4Q3O5LXABDasw3UMyMvJune8QP8fvJRYKFw7vgb0TvJFzDuPilHfOYVqN5YLTnKDgGlElp/zcS8dqg=";
+        String encodedStr = Base64.getEncoder().encodeToString(cipherText);
+        System.out.println("Encrypted string matches with expected? "  + encodedStr.equals(expectedEncodedStr));
+
+        // Decryption
+        cipher.init(Cipher.DECRYPT_MODE, key, iv);
+        final byte[] cipherTextDecrypted = cipher.doFinal(cipherText);
+
+        // Decrypted string
+        String resultValue = new String(cipherTextDecrypted);
+
+        System.out.println(" Original json: "  + jsonData);
+        System.out.println("Decrypted json: " + resultValue);
+        System.out.println("Compared strings are identical? " + jsonData.equals(resultValue));
+    }
+
+    public static byte[] hex2byte (String s) {
+        if (s.length() % 2 == 0) {
+            return hex2byte (s.getBytes(), 0, s.length() >> 1);
+        } else {
+            return hex2byte("0"+s);
+        }
+    }
+
+    public static byte[] hex2byte (byte[] b, int offset, int len) {
+        byte[] d = new byte[len];
+        for (int i=0; i<len*2; i++) {
+            int shift = i%2 == 1 ? 0 : 4;
+            d[i>>1] |= Character.digit((char) b[offset+i], 16) << shift;
+        }
+        return d;
+    }
+}

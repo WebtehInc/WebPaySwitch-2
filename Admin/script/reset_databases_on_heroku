@@ -1,0 +1,9 @@
+#!/bin/sh
+
+heroku run TRX_COUNT=$1 rake db:setup -a infoswitch-admin
+
+heroku restart -a infoswitch-admin &
+heroku restart -a infoswitch &
+wait;
+
+heroku run rake cron:midnight -a infoswitch

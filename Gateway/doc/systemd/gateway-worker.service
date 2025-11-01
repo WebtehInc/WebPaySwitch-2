@@ -1,0 +1,19 @@
+[Unit]
+PartOf=gateway-worker.target
+After=network.target
+
+[Service]
+User=infoswitch
+WorkingDirectory=/opt/InfoSwitch/Gateway
+ExecStart=/bin/bash -lc 'script/worker'
+Environment=RACK_ENV=production
+Restart=always
+StandardInput=null
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=%n
+KillMode=control-group
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

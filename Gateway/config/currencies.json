@@ -1,0 +1,782 @@
+{
+  "8": {
+    "alpha3": "ALL",
+    "exponent": 2,
+    "name": "LEK"
+  },
+  "12": {
+    "alpha3": "DZD",
+    "exponent": 2,
+    "name": "ALGERIAN DINAR"
+  },
+  "32": {
+    "alpha3": "ARS",
+    "exponent": 2,
+    "name": "ARGENTINE PESO"
+  },
+  "36": {
+    "alpha3": "AUD",
+    "exponent": 2,
+    "name": "Australian Dollar"
+  },
+  "44": {
+    "alpha3": "BSD",
+    "exponent": 2,
+    "name": "BAHAMIAN DOLLAR"
+  },
+  "48": {
+    "alpha3": "BHD",
+    "exponent": 3,
+    "name": "BAHRAINI DINAR"
+  },
+  "50": {
+    "alpha3": "BDT",
+    "exponent": 2,
+    "name": "TAKA"
+  },
+  "51": {
+    "alpha3": "AMD",
+    "exponent": 2,
+    "name": "DRAM"
+  },
+  "52": {
+    "alpha3": "BBD",
+    "exponent": 2,
+    "name": "BARBADOS DOLLAR"
+  },
+  "60": {
+    "alpha3": "BMD",
+    "exponent": 2,
+    "name": "BERMUDAN DOLLAR"
+  },
+  "64": {
+    "alpha3": "BTN",
+    "exponent": 2,
+    "name": "BHUTANESE NGULTRUM"
+  },
+  "68": {
+    "alpha3": "BOB",
+    "exponent": 2,
+    "name": "BOLIVIAN"
+  },
+  "72": {
+    "alpha3": "BWP",
+    "exponent": 2,
+    "name": "PULA"
+  },
+  "84": {
+    "alpha3": "BZD",
+    "exponent": 2,
+    "name": "BELIZE DOLLAR"
+  },
+  "90": {
+    "alpha3": "SBD",
+    "exponent": 2,
+    "name": "SOLOMON ISL DOLLAR"
+  },
+  "96": {
+    "alpha3": "BND",
+    "exponent": 2,
+    "name": "BRUNEI DOLLAR"
+  },
+  "99": {
+    "alpha3": "ZZZ",
+    "exponent": 4,
+    "name": "TEST ZZZ DOLLAR"
+  },
+  "104": {
+    "alpha3": "MMK",
+    "exponent": 2,
+    "name": "MYANMAR KYAT"
+  },
+  "108": {
+    "alpha3": "BIF",
+    "exponent": 0,
+    "name": "BURUNDI FRANC"
+  },
+  "116": {
+    "alpha3": "KHR",
+    "exponent": 2,
+    "name": "RIEL"
+  },
+  "124": {
+    "alpha3": "CAD",
+    "exponent": 2,
+    "name": "Canadian Dollar"
+  },
+  "132": {
+    "alpha3": "CVE",
+    "exponent": 2,
+    "name": "ESCUDO"
+  },
+  "136": {
+    "alpha3": "KYD",
+    "exponent": 2,
+    "name": "CAYMAN ISL DOLLAR"
+  },
+  "144": {
+    "alpha3": "LKR",
+    "exponent": 2,
+    "name": "SRI LANKA RUPEE"
+  },
+  "152": {
+    "alpha3": "CLP",
+    "exponent": 2,
+    "name": "CHILEAN PESO"
+  },
+  "156": {
+    "alpha3": "CNY",
+    "exponent": 2,
+    "name": "YUAN RENMINBI"
+  },
+  "157": {
+    "alpha3": "CNH",
+    "exponent": 2,
+    "name": "OFFSHORE RENMINBI"
+  },
+  "158": {
+    "alpha3": "CNX",
+    "exponent": 2,
+    "name": "CHINESE RENMINBI"
+  },
+  "170": {
+    "alpha3": "COP",
+    "exponent": 2,
+    "name": "COLOMBIAN PESO"
+  },
+  "174": {
+    "alpha3": "KMF",
+    "exponent": 0,
+    "name": "COMOROS FRANC"
+  },
+  "188": {
+    "alpha3": "CRC",
+    "exponent": 2,
+    "name": "COLON"
+  },
+  "191": {
+    "alpha3": "HRK",
+    "exponent": 2,
+    "name": "KUNA"
+  },
+  "192": {
+    "alpha3": "CUP",
+    "exponent": 2,
+    "name": "CUBAN PESO"
+  },
+  "203": {
+    "alpha3": "CZK",
+    "exponent": 2,
+    "name": "CZECH KORUNA"
+  },
+  "208": {
+    "alpha3": "DKK",
+    "exponent": 2,
+    "name": "Danish Krone"
+  },
+  "214": {
+    "alpha3": "DOP",
+    "exponent": 2,
+    "name": "DOMINICAN PESO"
+  },
+  "222": {
+    "alpha3": "SVC",
+    "exponent": 2,
+    "name": "EL SALVADOR COLON"
+  },
+  "230": {
+    "alpha3": "ETB",
+    "exponent": 2,
+    "name": "ETHIOPEAN BIRR"
+  },
+  "238": {
+    "alpha3": "FKP",
+    "exponent": 2,
+    "name": "FALKLAND ISL POUND"
+  },
+  "242": {
+    "alpha3": "FJD",
+    "exponent": 2,
+    "name": "FIJI DOLLAR"
+  },
+  "262": {
+    "alpha3": "DJF",
+    "exponent": 0,
+    "name": "DJIBOUTI FRANC"
+  },
+  "270": {
+    "alpha3": "GMD",
+    "exponent": 2,
+    "name": "DA LASI"
+  },
+  "292": {
+    "alpha3": "GIP",
+    "exponent": 2,
+    "name": "GIBRALTAR POUND"
+  },
+  "320": {
+    "alpha3": "GTQ",
+    "exponent": 2,
+    "name": "QUETZAL"
+  },
+  "324": {
+    "alpha3": "GNF",
+    "exponent": 0,
+    "name": "GUINEA FRANC"
+  },
+  "328": {
+    "alpha3": "GYD",
+    "exponent": 2,
+    "name": "GUYANA DOLLAR"
+  },
+  "332": {
+    "alpha3": "HTG",
+    "exponent": 2,
+    "name": "GOURDE"
+  },
+  "340": {
+    "alpha3": "HNL",
+    "exponent": 2,
+    "name": "LEMPIRA"
+  },
+  "344": {
+    "alpha3": "HKD",
+    "exponent": 2,
+    "name": "HONG-KONG DOLLAR"
+  },
+  "348": {
+    "alpha3": "HUF",
+    "exponent": 2,
+    "name": "FORINT"
+  },
+  "352": {
+    "alpha3": "ISK",
+    "exponent": 2,
+    "name": "ICELAND KRONA"
+  },
+  "356": {
+    "alpha3": "INR",
+    "exponent": 2,
+    "name": "INDIAN RUPEE"
+  },
+  "360": {
+    "alpha3": "IDR",
+    "exponent": 2,
+    "name": "Indonesian Rupiah"
+  },
+  "368": {
+    "alpha3": "IQD",
+    "exponent": 3,
+    "name": "IRAQI DINAR"
+  },
+  "376": {
+    "alpha3": "ILS",
+    "exponent": 2,
+    "name": "NEW SHEKEL"
+  },
+  "388": {
+    "alpha3": "JMD",
+    "exponent": 2,
+    "name": "JAMAICAN DOLLAR"
+  },
+  "392": {
+    "alpha3": "JPY",
+    "exponent": 0,
+    "name": "Japanese Yen"
+  },
+  "398": {
+    "alpha3": "KZT",
+    "exponent": 2,
+    "name": "TENGE"
+  },
+  "400": {
+    "alpha3": "JOD",
+    "exponent": 3,
+    "name": "JORDANIAN DINAR"
+  },
+  "404": {
+    "alpha3": "KES",
+    "exponent": 2,
+    "name": "KENYAN SHILLING"
+  },
+  "410": {
+    "alpha3": "KRW",
+    "exponent": 0,
+    "name": "S. KOREAN WON"
+  },
+  "414": {
+    "alpha3": "KWD",
+    "exponent": 3,
+    "name": "KUWAITI DINAR"
+  },
+  "417": {
+    "alpha3": "KGS",
+    "exponent": 2,
+    "name": "KYRGYZSTAN SOM"
+  },
+  "418": {
+    "alpha3": "LAK",
+    "exponent": 2,
+    "name": "KIP"
+  },
+  "422": {
+    "alpha3": "LBP",
+    "exponent": 2,
+    "name": "LEBANESE POUND"
+  },
+  "426": {
+    "alpha3": "LSL",
+    "exponent": 2,
+    "name": "LESOTHO LOTI"
+  },
+  "430": {
+    "alpha3": "LRD",
+    "exponent": 2,
+    "name": "LIBERIA DOLLAR"
+  },
+  "434": {
+    "alpha3": "LYD",
+    "exponent": 3,
+    "name": "LIBYAN DINAR"
+  },
+  "440": {
+    "alpha3": "LTL",
+    "exponent": 2,
+    "name": "LITHUANIA"
+  },
+  "446": {
+    "alpha3": "MOP",
+    "exponent": 2,
+    "name": "PATACA"
+  },
+  "454": {
+    "alpha3": "MWK",
+    "exponent": 2,
+    "name": "KWACHA"
+  },
+  "458": {
+    "alpha3": "MYR",
+    "exponent": 2,
+    "name": "Malaysian Ringits"
+  },
+  "462": {
+    "alpha3": "MVR",
+    "exponent": 2,
+    "name": "MALDIVE RUFIYAA"
+  },
+  "478": {
+    "alpha3": "MRO",
+    "exponent": 2,
+    "name": "OUGUIYA"
+  },
+  "480": {
+    "alpha3": "MUR",
+    "exponent": 2,
+    "name": "MAURITIUS RUPEE"
+  },
+  "484": {
+    "alpha3": "MXN",
+    "exponent": 2,
+    "name": "Mexican Peso"
+  },
+  "496": {
+    "alpha3": "MNT",
+    "exponent": 2,
+    "name": "TUGRIK"
+  },
+  "498": {
+    "alpha3": "MDL",
+    "exponent": 2,
+    "name": "LEU"
+  },
+  "504": {
+    "alpha3": "MAD",
+    "exponent": 2,
+    "name": "MOROCCAN DIRHAM"
+  },
+  "512": {
+    "alpha3": "OMR",
+    "exponent": 3,
+    "name": "RIAL"
+  },
+  "516": {
+    "alpha3": "NAD",
+    "exponent": 2,
+    "name": "DOLLAR"
+  },
+  "524": {
+    "alpha3": "NPR",
+    "exponent": 2,
+    "name": "NEPALESE RUPEE"
+  },
+  "532": {
+    "alpha3": "ANG",
+    "exponent": 2,
+    "name": "NETH. ANT. GUILDER"
+  },
+  "533": {
+    "alpha3": "AWG",
+    "exponent": 2,
+    "name": "GUILDER"
+  },
+  "548": {
+    "alpha3": "VUV",
+    "exponent": 0,
+    "name": "VATU"
+  },
+  "554": {
+    "alpha3": "NZD",
+    "exponent": 2,
+    "name": "New Zealand Dollar"
+  },
+  "558": {
+    "alpha3": "NIO",
+    "exponent": 2,
+    "name": "CORDOBA ORO"
+  },
+  "566": {
+    "alpha3": "NGN",
+    "exponent": 2,
+    "name": "NAIRA"
+  },
+  "578": {
+    "alpha3": "NOK",
+    "exponent": 2,
+    "name": "Norwegian Krone"
+  },
+  "586": {
+    "alpha3": "PKR",
+    "exponent": 2,
+    "name": "PAKISTAN RUPEE"
+  },
+  "590": {
+    "alpha3": "PAB",
+    "exponent": 2,
+    "name": "BALBOA"
+  },
+  "598": {
+    "alpha3": "PGK",
+    "exponent": 2,
+    "name": "KINA"
+  },
+  "600": {
+    "alpha3": "PYG",
+    "exponent": 0,
+    "name": "GUARANI"
+  },
+  "604": {
+    "alpha3": "PEN",
+    "exponent": 2,
+    "name": "NUEVO SOL"
+  },
+  "608": {
+    "alpha3": "PHP",
+    "exponent": 2,
+    "name": "PHILIPINE PESO"
+  },
+  "634": {
+    "alpha3": "QAR",
+    "exponent": 2,
+    "name": "QATARI RIAL"
+  },
+  "643": {
+    "alpha3": "RUB",
+    "exponent": 2,
+    "name": "NEW RUBLE"
+  },
+  "646": {
+    "alpha3": "RWF",
+    "exponent": 0,
+    "name": "RWANDA FRANC"
+  },
+  "654": {
+    "alpha3": "SHP",
+    "exponent": 2,
+    "name": "ST. HELENA POUND"
+  },
+  "678": {
+    "alpha3": "STD",
+    "exponent": 2,
+    "name": "DOBRA"
+  },
+  "682": {
+    "alpha3": "SAR",
+    "exponent": 2,
+    "name": "RIYAL"
+  },
+  "690": {
+    "alpha3": "SCR",
+    "exponent": 2,
+    "name": "SEYCHELLES RUPEE"
+  },
+  "694": {
+    "alpha3": "SLL",
+    "exponent": 2,
+    "name": "LEONE"
+  },
+  "702": {
+    "alpha3": "SGD",
+    "exponent": 2,
+    "name": "Singapore Dollar"
+  },
+  "704": {
+    "alpha3": "VND",
+    "exponent": 0,
+    "name": "DONG"
+  },
+  "706": {
+    "alpha3": "SOS",
+    "exponent": 2,
+    "name": "SOMALI SHILLING"
+  },
+  "710": {
+    "alpha3": "ZAR",
+    "exponent": 2,
+    "name": "RAND"
+  },
+  "728": {
+    "alpha3": "SSP",
+    "exponent": 2,
+    "name": "SOUTH SUDAN POUND"
+  },
+  "748": {
+    "alpha3": "SZL",
+    "exponent": 2,
+    "name": "LILANGENI"
+  },
+  "752": {
+    "alpha3": "SEK",
+    "exponent": 2,
+    "name": "Swedish Krona"
+  },
+  "756": {
+    "alpha3": "CHF",
+    "exponent": 2,
+    "name": "Swiss Franc"
+  },
+  "764": {
+    "alpha3": "THB",
+    "exponent": 2,
+    "name": "BAHT"
+  },
+  "776": {
+    "alpha3": "TOP",
+    "exponent": 2,
+    "name": "PA ANGA"
+  },
+  "780": {
+    "alpha3": "TTD",
+    "exponent": 2,
+    "name": "TRIN. & TOB. DOLLAR"
+  },
+  "784": {
+    "alpha3": "AED",
+    "exponent": 2,
+    "name": "UAE DIRHAM"
+  },
+  "788": {
+    "alpha3": "TND",
+    "exponent": 3,
+    "name": "TUNISIAN DINAR"
+  },
+  "800": {
+    "alpha3": "UGX",
+    "exponent": 2,
+    "name": "UGANDA SHILLING"
+  },
+  "807": {
+    "alpha3": "MKD",
+    "exponent": 2,
+    "name": "DENAR"
+  },
+  "818": {
+    "alpha3": "EGP",
+    "exponent": 2,
+    "name": "Egyptian pound"
+  },
+  "826": {
+    "alpha3": "GBP",
+    "exponent": 2,
+    "name": "British Pound Sterli"
+  },
+  "834": {
+    "alpha3": "TZS",
+    "exponent": 2,
+    "name": "TANZANIAN SHILLING"
+  },
+  "840": {
+    "alpha3": "USD",
+    "exponent": 2,
+    "name": "US Dollar"
+  },
+  "858": {
+    "alpha3": "UYU",
+    "exponent": 2,
+    "name": "PESO URUGUAYO"
+  },
+  "860": {
+    "alpha3": "UZS",
+    "exponent": 2,
+    "name": "UZBEKISTAN SUM"
+  },
+  "882": {
+    "alpha3": "WST",
+    "exponent": 2,
+    "name": "TALA"
+  },
+  "886": {
+    "alpha3": "YER",
+    "exponent": 2,
+    "name": "YEMENI RIAL"
+  },
+  "901": {
+    "alpha3": "TWD",
+    "exponent": 2,
+    "name": "NEW TAIWAN DOLLAR"
+  },
+  "933": {
+    "alpha3": "BYN",
+    "exponent": 2,
+    "name": "BELARUSSIAN RUBLE"
+  },
+  "934": {
+    "alpha3": "TMT",
+    "exponent": 2,
+    "name": "MANAT"
+  },
+  "936": {
+    "alpha3": "GHS",
+    "exponent": 2,
+    "name": "GHANA CEDI"
+  },
+  "937": {
+    "alpha3": "VEF",
+    "exponent": 2,
+    "name": "BOLIVAR FUERTE"
+  },
+  "941": {
+    "alpha3": "RSD",
+    "exponent": 2,
+    "name": "SERBIAN DINAR"
+  },
+  "943": {
+    "alpha3": "MZN",
+    "exponent": 2,
+    "name": "MOZAMBIQUE METICAL"
+  },
+  "944": {
+    "alpha3": "AZN",
+    "exponent": 2,
+    "name": "AZERBAIJANIAN MANAT"
+  },
+  "946": {
+    "alpha3": "RON",
+    "exponent": 2,
+    "name": "ROMANIAN LEU"
+  },
+  "949": {
+    "alpha3": "TRY",
+    "exponent": 2,
+    "name": "TURKISH LIRA"
+  },
+  "950": {
+    "alpha3": "XAF",
+    "exponent": 0,
+    "name": "C.F.A. FRANC BEAC"
+  },
+  "951": {
+    "alpha3": "XCD",
+    "exponent": 2,
+    "name": "E. CARIBBEAN D LR"
+  },
+  "952": {
+    "alpha3": "XOF",
+    "exponent": 0,
+    "name": "C.F.A. FRANC BCEAO"
+  },
+  "953": {
+    "alpha3": "XPF",
+    "exponent": 0,
+    "name": "C.F.A. FRANC"
+  },
+  "967": {
+    "alpha3": "ZMW",
+    "exponent": 2,
+    "name": "ZAMBIAN KWACHA"
+  },
+  "968": {
+    "alpha3": "SRD",
+    "exponent": 2,
+    "name": "SURINAME DOLLAR"
+  },
+  "969": {
+    "alpha3": "MGA",
+    "exponent": 2,
+    "name": "MALAGASCY ARIARY"
+  },
+  "971": {
+    "alpha3": "AFN",
+    "exponent": 2,
+    "name": "NEW AFGHANI"
+  },
+  "972": {
+    "alpha3": "TJS",
+    "exponent": 2,
+    "name": "TAJIKISTAN SOMONI"
+  },
+  "973": {
+    "alpha3": "AOA",
+    "exponent": 2,
+    "name": "ANGOLA KWANZA"
+  },
+  "974": {
+    "alpha3": "BYR",
+    "exponent": 0,
+    "name": "REVAL. BELARUS RUBLE"
+  },
+  "975": {
+    "alpha3": "BGN",
+    "exponent": 2,
+    "name": "NEW BULGARIAN LEV"
+  },
+  "976": {
+    "alpha3": "CDF",
+    "exponent": 2,
+    "name": "CONGOLESE FRANC"
+  },
+  "977": {
+    "alpha3": "BAM",
+    "exponent": 2,
+    "name": "CONVERTIBLE MARK"
+  },
+  "978": {
+    "alpha3": "EUR",
+    "exponent": 2,
+    "name": "Euro"
+  },
+  "980": {
+    "alpha3": "UAH",
+    "exponent": 2,
+    "name": "HRYVNIA"
+  },
+  "981": {
+    "alpha3": "GEL",
+    "exponent": 2,
+    "name": "LARI"
+  },
+  "985": {
+    "alpha3": "PLN",
+    "exponent": 2,
+    "name": "Polish Zloty"
+  },
+  "986": {
+    "alpha3": "BRL",
+    "exponent": 2,
+    "name": "REAL"
+  },
+  "996": {
+    "alpha3": "ESA",
+    "exponent": 2,
+    "name": "BOLIVAR FUERTE"
+  }
+}

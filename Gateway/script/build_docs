@@ -1,0 +1,3 @@
+#!/bin/sh
+rm -i infoswitch-docs-*.tar.bz2
+tar cvvjf infoswitch-docs-`date -I`.tar.bz2  doc/InfoSwitch\ POS\ Specification doc/InfoSwitch\ System\ Overview

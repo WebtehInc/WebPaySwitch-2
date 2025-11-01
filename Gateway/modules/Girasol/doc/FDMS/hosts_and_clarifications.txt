@@ -1,0 +1,39 @@
+IP adresa Hosta za FDMS je 
+TEST ENV 167.16.0.125 port 23476
+
+20:06
+opsala :D
+ ozbiljni su :D
+ OK, bacam se na to sutra
+
+Igor, 20:06
+[root@applsrv-uat ~]# telnet 167.16.0.125 23476
+Trying 167.16.0.125...
+Connected to 167.16.0.125.
+Escape character is '^]'.
+^]
+
+telnet> quit
+Connection closed.
+
+evo ja sad probao to čak oi sve ovo vrijeme radi
+
+Ovo je FDMS produkcija
+
+Production:         167.16.0.52 and 167.16.0.152   Port 39925
+
+
+
+See attached document
+0800 echo message - does it really need a TID/MID?  Can it be used just to ping the host in the same way like we would use a 0800 logon message? If so what TID/MID (DE41/DE42) should we use just to make sure the TCP/IP link is up?
+MID/TID is mandatory. Please use the below
+1.      MID 39689789652
+
+2.      TID 1011863
+
+What network international id (DE24)?
+For LAC 051
+The specs say "ASCII or EBCIDIC" many times - we prefer ASCII - but we can adapt to EBCIDIC 
+ASCII
+Which acquiring institution codes should we use? (DE32 & similar) 
+No need to send this will be pulled from the Merchant Manager (FDPOS)

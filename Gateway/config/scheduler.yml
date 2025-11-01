@@ -1,0 +1,39 @@
+<% if InfoSwitch.development_system? %>
+import_hnb:
+    description: "Exchange rates: import HNB"
+    class: 'ExchangeRate::Worker'
+    cron: "0 0 * * *"
+    args: ["import", "hnb"]
+
+cutover_XML-SIM:
+    description: "Formal cutover with the simulator, at 10:15"
+    class: "Acquirer::SettlementWorker"
+    cron: "15 10 * * *"
+    args: ["xml-sim", 0]
+<% end %>
+
+compact_events:
+    description: "Compact events so that double events don't clutter up the DB"
+    class: "Event::Compacter"
+    cron: "0 * * * *"
+
+purge_old_events:
+    description: "Purge old events depending on their severity"
+    class: "Event::Purger"
+    cron: "0 1 * * *"
+
+settle_e_commerce:
+    description: "Close the e-Commerce POSes that didn't close for 24h"
+    class: "Terminal::EcommercePosSettlement"
+    cron: "30 */3 * * *"
+
+run_db_syncs:
+    description: "Pings DB backends & schedules various DB sync jobs"
+    class: "SequelExtension::RunDbSyncs"
+    every: ["30s", first_in: "0s"]
+
+#test:
+#    description: "Exchange rates: import HNB"
+#    class: 'ExchangeRate::Worker'
+#    cron: "* * * * *"
+#    args: ["import", "hnb"]

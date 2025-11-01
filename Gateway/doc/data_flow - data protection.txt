@@ -1,0 +1,36 @@
+@startuml
+
+cloud POSes
+cloud "System Admins" as SysAdmins
+cloud Acquirers
+
+component "PCI ZONE" {
+
+    component "InfoSwitch\nGateway" as InfoSwitch
+
+    POSes -down-> InfoSwitch : 1
+
+    component jSecModule
+    component HSM
+
+    InfoSwitch -down-> jSecModule : 2
+    jSecModule -right-> HSM : 3
+
+    database "Redis" as Redis
+
+    jSecModule -left-> Redis : 4
+    InfoSwitch -left-> Redis : 5
+
+    database Postgres
+    InfoSwitch -left-> Postgres : 6
+
+    component "InfoSwitch\nAdmin" as InfoSwitchAdmin
+    SysAdmins -down-> InfoSwitchAdmin : 7
+    InfoSwitchAdmin -down-> Postgres : 8
+    InfoSwitchAdmin -down-> Redis    : 8
+
+}
+
+jSecModule -down-> Acquirers : 9
+
+@enduml

@@ -1,0 +1,19 @@
+[Unit]
+PartOf=gateway-web.target
+After=gateway-worker.target
+
+[Service]
+User=infoswitch
+WorkingDirectory=/opt/InfoSwitch/Gateway
+Environment=PORT=5002
+ExecStart=/bin/bash -lc 'script/server'
+Restart=always
+StandardInput=null
+StandardOutput=syslog
+StandardError=syslog
+SyslogIdentifier=%n
+KillMode=control-group
+TimeoutStopSec=5
+
+[Install]
+WantedBy=multi-user.target

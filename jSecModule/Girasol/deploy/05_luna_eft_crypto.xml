@@ -1,0 +1,18 @@
+<luna-eft-crypto-interface class="org.jpos.q2.http_gateway.crypto.LunaEftCryptoApi" logger="Q2" name="luna-eft-crypto-interface">
+	<property name="mux" value="LunaEFT-mux" />
+	
+	<property name="ppk-key-label"  value="encdb_test"/>
+	<property name="ppk-luna-index" value="1"/>
+	
+	<property name="dpk-key-label"  value="encdb_test"/>
+	<property name="dpk-luna-index" value="1"/>
+	<property name="dpk-key-label"  value="tmk_test"/>
+	<property name="dpk-luna-index" value="2"/>
+	
+	<property name="ktm-key-label"  value="tmk_test"/>
+	<property name="ktm-luna-index" value="1"/>
+	
+	<property name="kir-key-label"  value="tmk_test"/>
+	<property name="kir-luna-index" value="1"/>
+	
+</luna-eft-crypto-interface>

@@ -1,0 +1,5 @@
+log/
+default.db
+default.lg
+.idea
+.env

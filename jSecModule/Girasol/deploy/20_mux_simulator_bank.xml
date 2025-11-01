@@ -1,0 +1,8 @@
+<mux class="org.jpos.q2.iso.QMUX" logger="Q2" name="simulator-bank-mux">
+	<in>Bank-in</in>
+	<out>Bank-out</out>
+	<ready>simulator-bank-channel.ready</ready>
+	<unhandled>Bank.unhandled</unhandled>
+	<key>41, 11</key>
+	<!-- default settings -->
+</mux>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<luna-eft-protocol name="LunaEFT" class="com.infosig.common.Protocol">
+
+	<property name="mux"  value="LunaEFT-mux" />
+	<property name="mux-ready" value="LunaEFT-channel.ready" />
+	<property name="acq-logid" value="luna-eft" /> <!--  TODO: do we need this? -->
+
+</luna-eft-protocol>

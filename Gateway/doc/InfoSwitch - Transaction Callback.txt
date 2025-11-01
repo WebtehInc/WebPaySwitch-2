@@ -1,0 +1,53 @@
+GENERAL INSTRUCTIONS
+
+    1. Transaction-callback is a callback that can be attached to a callback consumer in order to notify the consumer
+        about occurring transactions. Notifications are sent to the URL provided by the consumer.
+    2. There are only two hard problems in distributed systems:
+        1. Guaranteed order of messages
+        2. Exactly-once delivery
+    3. Callback is approved when HTTP status is in range (200 <= status < 300)
+    4. In case HTTP status is not within approved range, request will be re-sent until server is ready to accept it.
+        After first failed request, requests will be re-sent to the server for up to 2 days with increasing
+        time-intervals
+        (more frequently requests are re-sent right after failed one and more rare to the end of 2 days time span)
+
+
+    This is an extension of "InfoSwitch POS API - basic" document:
+        1. the APIs use standard InfoSwitch authentication & encryption protocols unless stated otherwise
+        2. for fields not defined here, reference the Basic manual
+
+
+    MESSAGE SPECIFICATION, transaction-callback
+
+    POST <URL PROVIDED BY CLIENT>
+
+    Headers: {"Content-Type": 'application/json', "Accepts": 'application/json'}
+
+    Request
+        mid
+        tid
+        acquirer
+        acq_mid
+        acq_tid
+        acq_response_code
+        acq_response_message
+        tacq
+        terminal_authenticity_token
+        systan
+        approval_code
+        reference_number
+        response_code
+        response_message
+        status
+        transaction_type
+        masked_pan
+        created_at
+        expiry_date
+        custom
+
+
+    Response
+        Callback is approved when HTTP status is in range (200 <= status < 300)
+
+
+

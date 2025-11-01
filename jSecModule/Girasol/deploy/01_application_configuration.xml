@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<application-configuration name="application-configuration" class="com.infosig.common.ApplicationConfiguration">
+
+	<property name="environment"  value="development" />
+	<property name="installation" value="Girasol" />
+
+</application-configuration>

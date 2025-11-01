@@ -1,0 +1,43 @@
+@startuml
+
+cloud POSes
+cloud "System Admins" as SysAdmins
+cloud Acquirers
+
+component "PCI ZONE" {
+
+    package WebPay {
+        component "See WebPay docs\nfor more\ndetails"
+    }
+    
+    package InfoSwitch as InfoSwitchZone {
+        component "InfoSwitch\nGateway" as InfoSwitch
+
+        POSes -down-> WebPay : 1
+        WebPay -down-> InfoSwitch : 2
+
+        component jSecModule
+        component HSM
+
+        InfoSwitch -down-> jSecModule : 3
+        jSecModule -right-..> HSM : 4
+
+        database "Redis" as Redis
+
+        jSecModule -left-> Redis : 5
+        InfoSwitch -left-> Redis : 6
+
+        database Postgres
+        InfoSwitch -left-> Postgres : 7
+
+        component "InfoSwitch\nAdmin" as InfoSwitchAdmin
+        SysAdmins -down-> InfoSwitchAdmin : 8
+        InfoSwitchAdmin -down-> Postgres : 9
+        InfoSwitchAdmin -down-> Redis    : 9   
+    }
+
+}
+
+jSecModule -down-> Acquirers : 10
+
+@enduml

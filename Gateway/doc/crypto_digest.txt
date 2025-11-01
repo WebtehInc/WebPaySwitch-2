@@ -1,0 +1,23 @@
+Crypto#digest
+
+Crypto's digest function of Gateway works in cooperation with jSecModule.
+
+It takes 3 arguments - value, mode(optional) and key(optional)
+
+clear - value that is being encrypted
+mode - cryptographic hash function, default value(if not set) is -> hash-sha512-1 -
+  mode(from example) consists of two parts
+  -> hash-sha512 - hashing function
+  -> 1 - number of iterations to apply hashing function
+    - must be included in mode string
+    - must be a number, greater than zero
+
+key = digest salt string, it can also be encrypted with Terminal keys - terminal key decrypts base64 encoded digest salt string before using it in digest function
+
+
+Inside jsecmodule:
+
+1) clear and salt strings are merged into one string and converted to byte array
+2) byte array from 1) is being digested by hashing function
+3) unless number of iterations is not greater than 1 skip to 4), otherwise - digest result from 2) is being passed to the hashing function in each loop
+4) digest bytes are encoded to base64 string

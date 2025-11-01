@@ -1,0 +1,28 @@
+[
+  {"brand":"master", "issuer":"cnet-bdc-cw","range":[588888,588888]},
+
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[464483,464483]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[469274,469274]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[469275,469275]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[479472,479472]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[479478,479478]},
+  {"brand":"maestro", "issuer":"cnet-fcib-cw","range":[60134204,60134204]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[419554,419554]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[434778,434778]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[423487,423487]},
+  {"brand":"visa",    "issuer":"cnet-fcib-cw","range":[434779,434779]},
+
+  {"brand":"maestro", "issuer":"cnet-giro-cw","range":[601614,601614]},
+
+  {"brand":"master",  "issuer":"cnet-mcb-cw","range":[502217,502217]},
+  {"brand":"master",  "issuer":"cnet-mcb-cw","range":[589164,589164]},
+
+  {"brand":"master",  "issuer":"cnet-rbc-cw","range":[588728,588728]},
+  {"brand":"maestro", "issuer":"cnet-rbc-cw","range":[603083,603083]},
+  {"brand":"maestro", "issuer":"cnet-rbc-cw","range":[603670,603670]},
+  {"brand":"master",  "issuer":"cnet-rbc-cw","range":[589350,589350]},
+  {"brand":"master",  "issuer":"cnet-rbc-cw","range":[589351,589351]},
+
+  {"brand":"master",  "issuer":"cnet-vidanova-cw","range":[589119,589119]},
+  {"brand":"master",  "issuer":"cnet-vidanova-cw", "range":[557501,557501]}
+]

@@ -1,0 +1,38 @@
+<!--
+  ~ jPOS Project [http://jpos.org]
+  ~ Copyright (C) 2000-2012 Alejandro P. Revilla
+  ~
+  ~ This program is free software: you can redistribute it and/or modify
+  ~ it under the terms of the GNU Affero General Public License as
+  ~ published by the Free Software Foundation, either version 3 of the
+  ~ License, or (at your option) any later version.
+  ~
+  ~ This program is distributed in the hope that it will be useful,
+  ~ but WITHOUT ANY WARRANTY; without even the implied warranty of
+  ~ MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+  ~ GNU Affero General Public License for more details.
+  ~
+  ~ You should have received a copy of the GNU Affero General Public License
+  ~ along with this program.  If not, see <http://www.gnu.org/licenses/>.
+  -->
+
+<jetty class="org.jpos.q2.http_gateway.HttpGateway">
+  	<property name="jetty-config" value="cfg/jetty.xml"/>
+	
+	<property name="route-name" value="/xml-sim" />
+	<property name="route-dest" value="127.0.0.1:10002" />	
+	<property name="route-name" value="/xml-sim2" />
+	<property name="route-dest" value="127.0.0.1:10002" />
+	
+	<property name="route-name" value="/vidanova-pos" />
+	<property name="route-dest" value="127.0.0.1:10003" />
+	
+	<property name="route-name" value="/vidanova-fdms-pos" />
+	<property name="route-dest" value="127.0.0.1:10004" />	
+
+	<property name="crypto-route-name" value="/crypto" />
+	<property name="crypto-interface"  value="crypto-interface" />
+	<property name="crypto-route-name" value="/luna-crypto" />
+	<property name="crypto-interface"  value="luna-eft-crypto-interface" />
+</jetty>
+

@@ -1,0 +1,29 @@
+<channel-adaptor name='VidanovaFdmsPos-channel' logger="Q2">
+	<channel class="com.infosig.channel.VidanovaFdmsPosChannel" packager="org.jpos.iso.packager.GenericPackager">
+		<property name="debug" value="true" />
+	
+		<property name="packager-config" value="packager/VidanovaFdmsPos.xml" />
+
+                <!-- <DEBUG> -->
+                    <property name="packager-logger" value="Q2" />
+                    <property name="packager-realm" value="packager-debug" />
+                    <property name="logger" value="Q2" />
+                    <property name="realm" value="channel-debug" />
+                <!-- </DEBUG> -->
+
+				<!--  167.16.0.125 23476  -->
+                <property name="host" value="167.16.0.125" />
+                <property name="port" value="23476" />
+                <!--<property name="alternate-host" value="127.0.0.1" />
+                <property name="alternate-port" value="9998" />-->
+                
+				<property name="timeout" value="65000" />
+				<property name="round-robin" value="true" />
+	</channel>
+
+	<in>VidanovaFdmsPos-out</in>
+	<out>VidanovaFdmsPos-in</out>
+	<ready>VidanovaFdmsPos-channel.ready</ready> <!-- this config does nothing, I put this here just to let you know during future brainf*ks -->
+
+	<reconnect-delay>10000</reconnect-delay>
+</channel-adaptor>

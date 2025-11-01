@@ -1,0 +1,448 @@
+VERSION
+
+  0.1
+
+GENERAL INSTRUCTIONS
+
+  1. take note of the usual problems when integrating REST services, specifically content-type and accept HTTP headers, .json extension and use of correct HTTP verb (post/put/get/...)
+  2. use the 'status' field to get API response status, not HTTP response code, the response code for errors *may* be changed to 202 before production
+  3a. note that there may be response fields which aren't a part of the specification, I left them intentionally in the response examples (id, created_at, ...), don't count on them as they may be subject to change without prior notice (you're free to ask for them to be a part of the spec though)
+  3b. don't let the client application break if it encounters extra response parameters (mass unrestricted attribute assignment will do this, for example)
+  4. boolean fields are coded as JSON booleans true/false and are present in digests as strings "true"/"false"
+  5. parametrize the API host url, this will be subject to change and will be different between test and production systems
+  6. response timeout is at 30 seconds and subject to change
+  7. the server component is subject to change in the future, but hopefully not a lot
+  8. the test/demo server is at https://infoswitch.herokuapp.com
+
+
+WORKFLOW
+
+  You have two basic implementation options with these APIs:
+
+  1. with no local data
+
+    If you don't keep any data cached - for searching, reporting, an index view etc - just use the #show API
+    to fetch the current terminal status and use the create-or-update api for management, this is the simplest
+    implementation.
+
+    In case changes on your resources will be made through the admin interface your system will seamlessly
+    integrate it.
+
+  2. with local data
+
+    When doing CRUD actions you can call the create-or-update API call with a simulate flag to execute input
+    validations if this is necessary for you.
+
+    The source of the truth for the terminal is your system, we don't manage it.
+
+
+MESSAGE SPECIFICATION, create-or-update-terminal
+
+  POST /merchant/v1.0/create-or-update-terminal
+
+  Request:
+    random - a random value
+
+    authenticity_token - different for each terminal, we will provide you the generation scheme,
+      this is the ID on our system that you will use to access the terminal later, and it's also
+      an integral part of the terminal authentication process
+    name - name, TID and MID are here only for merchant & our management needs, they aren't used in the
+    tid  - processing. We will agree on a scheme of how to set these up.
+    mid  -
+    secret - if the POS uses the HMAC digest this will update the API secrets used for authentication,
+      HANDLE IT WITH CARE, else set it to 'N/A'
+
+    load_balancer - DummyBalancer (unless told otherwise)
+    default_acquirer_logid - on certain balancers (like the DummyBalancer) this will force the routing
+      of transactions to this acquirer's logid
+    installment_options - DummyInstallments (unless told otherwise)
+    attended - true (unless told otherwise)
+    debug - false (unless told otherwise)
+    location_indicator - merchant (unless told otherwise)
+    terminal_status - "active", "inactive"
+    simulate - true/false - if true it will basically provoke a db rollback, used for validating API calls,
+      ie: you may run the api with simulate:true on your validation hooks, and then execute it again
+      with simulate:false in the same code segment as the database commit of the updated record in your
+      system
+
+    tacqs - a hash of terminal acquiring account - TACQ - records where they key of the hash is the
+      logid of the TACQ (unique for a terminal, the idempotency key), and the value is a hash of TACQ
+      attributes that you want to affect:
+
+        acquirer_logid - provided by us
+        tacq_status - "active" / "inactive"
+
+        tid     - the following values: tid, mid, name, city, address, country, mcc and postal_code
+        mid     - are unique for each TACQ and provided by us through merchant onboarding
+        name
+        city
+        address
+        country
+        mcc
+        postal_code
+
+  Response:
+    a Terminal object with embedded TACQs, basically we will echo back to you the record collection you
+    provided (1 terminal and n TACQs) and add the following fields:
+
+      id - our internal id of the record
+      status - created/updated
+      created_at - creation time
+      updated_at - last update time, and
+
+      version => this value will autoincrement on every update, be wary of race conditions and don't store
+        a version that is older than what you have already in the database
+
+
+MESSAGE SPECIFICATION, show
+
+  POST /merchant/v1.0/show
+
+  Request:
+    authenticity_token - the unique terminal ID
+    random - a random value
+
+  Response
+    a Terminal object with embedded TACQs: see create-or-update-terminal response for more details
+
+MESSAGE SPECIFICATION, capture, void, refund
+
+  capture: captures funds reserved with authorize
+  void:    releases funds reserved with authorize
+  refund:  releases funds charged with capture or purchase
+
+  POST /merchant/v1.0/capture
+  POST /merchant/v1.0/void
+  POST /merchant/v1.0/refund
+
+  Request
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom - custom request components, they will be arranged on per-project basis
+    amount
+      * for capture: the amount that needs to be captured
+      * for void/refund: the amount which will be voided/refunded
+      * for adjustment: the new value of the initial authorization/purchase amount
+    currency
+    systan
+    original_rrn - rrn of the initial authorization/purchase
+    transaction_type - refund, capture, void
+    created_at
+    offline           # true if offline transaction
+    approval_code     # only if offline transaction or input_method == keyed
+    input_method - accepted values: ecr and keyed(default value if nothing is set); ecr = machine data entry; keyed = manual data entry
+
+    + cardholder data attributes, as in authorize or purchase if you are performing a card present refund/void
+        pan
+        cvv
+        pin_block
+        pin_block_format
+        emv_data
+        track1
+        track2
+        track3
+        expiration_date
+        card_data_entry
+        cardholder_authentication
+
+  Response
+    acquirer
+    mid
+    tid
+    authenticity_token
+    systan
+    approval_code
+    reference_number
+    response_code
+    response_message
+    status
+    transaction_type
+    dcc_performed
+    amount
+    currency
+    billing_amount
+    billing_currency
+    currency_exchange_margin
+    currency_exchange_rate
+    currency_exchange_provider
+    error - in case of errors
+
+    
+AUTHENTICATION HTTP HEADER SPECIFICATION
+
+  You will be provided by an authenticity token and secret value that is scoped to the merchant and is used
+  for API authentication. This is a different authenticity_token and secret than what is being in use by
+  the terminals. The formula to generate the digest is the same though:
+
+  The HTTP Authentication follows the HTTP specification (https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html) and
+  the format is as follows:
+
+    'Authorization: #{algorithm_type} #{authenticity_token} #{digest}'
+
+  For example:
+
+    'Authorization: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 a9c939f2df63fbde37f04f7291c2d2714b8758175d63d28af333af9195d75dd23997b05acfd49fee9c73255fa957a70c1c7404889618edcd4251a0d7c525f3f1'
+
+  To formula for the digest is as follows (note the unix-style LF line-endings):
+
+    Digest::SHA512.hexdigest("#{terminal_secret}\n#{uri_path}\n#{raw_request}")
+
+  For example, given a close-day request to https://infoswitch.herokuapp.com/api/v1.0/close-day (uri path is /api/v1.0/close-day)
+  with body (without ' body length in this example is 179):
+
+    '{"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","random":"UK4SOmlyue68sNC//iKwng==","batch_id":1}'
+
+  and a terminal with
+    authenticity_token: '1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60'
+    secret: 'secret!1value'
+
+  the digest calculation is as follows:
+
+    Digest::SHA512.hexdigest(
+      'secret!1value' + "\n" +
+      '/api/v1.0/close-day' + "\n" +
+      '{"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","random":"UK4SOmlyue68sNC//iKwng==","batch_id":1}'
+    )
+
+  equals a9c939f2df63fbde37f04f7291c2d2714b8758175d63d28af333af9195d75dd23997b05acfd49fee9c73255fa957a70c1c7404889618edcd4251a0d7c525f3f1
+  from the example above.
+
+  In development in case you send the wrong digest the application will send you a digest_hint field with the expected
+  clear value behind the SHA512 hash.
+
+
+EXAMPLE EXCHANGE
+
+  CREATE REQUEST:
+
+  {
+    "authenticity_token": "authenticity token 1234",
+    "name": "some-name",
+    "mid": "some-mid",
+    "tid": "some-tid",
+    "secret": "secret1234",
+    "load_balancer": "DummyBalancer",
+    "default_acquirer_logid": "xml-sim",
+    "installment_options": "DummyInstallments",
+    "attended": true,
+    "debug": false,
+    "location_indicator": "merchant",
+    "terminal_status": "active",
+    "random": "9jdQ8YFSzozzELW22tJGLQ==",
+    "tacqs": {
+      "xml-sim": {
+        "acquirer_logid": "xml-sim",
+        "tid": "3141592",
+        "mid": "31415926535898",
+        "name": "XML-SIM Test Shop",
+        "city": "Zagreb",
+        "address": "Otherstreet 14",
+        "country": "HR",
+        "mcc": "5411",
+        "postal_code": "1000",
+        "status": "active"
+      }
+    }
+  }
+
+  CREATE RESPONSE - the Terminal+TACQs:
+
+  {
+    "terminal_id": 8,
+    "authenticity_token": "authenticity token 1234",
+    "secret": "secret1234",
+    "name": "some-name",
+    "tid": "some-tid",
+    "mid": "some-mid",
+    "terminal_parameters": {
+    },
+    "load_balancer": "DummyBalancer",
+    "default_acquirer_logid": "xml-sim",
+    "installment_options": "DummyInstallments",
+    "attended": true,
+    "debug": false,
+    "location_indicator": "merchant",
+    "terminal_status": "active",
+    "created_at": "2016-09-13 18:26:09 +0200",
+    "updated_at": "2016-09-13 18:26:09 +0200",
+    "version": 1,
+    "tacqs": {
+      "xml-sim": {
+        "logid": "xml-sim",
+        "acquirer_logid": "xml-sim",
+        "tid": "3141592",
+        "mid": "31415926535898",
+        "name": "XML-SIM Test Shop",
+        "city": "Zagreb",
+        "address": "Otherstreet 14",
+        "country": "HR",
+        "mcc": "5411",
+        "postal_code": "1000",
+        "status": "created",
+        "created_at": "2016-09-13 18:26:09 +0200",
+        "updated_at": "2016-09-13 18:26:09 +0200",
+        "tacq_status": "active"
+      }
+    },
+    "status": "created"
+  }
+
+  UPDATE REQUEST - create a new TACQ:
+
+    Note that failing to list all of the other TACQs will not erase the TACQs.
+
+   {
+     "authenticity_token": "authenticity token 1234",
+     "name": "some-name",
+     "mid": "some-mid",
+     "tid": "some-tid",
+     "secret": "secret1234",
+     "load_balancer": "DummyBalancer",
+     "default_acquirer_logid": "xml-sim",
+     "installment_options": "DummyInstallments",
+     "attended": true,
+     "debug": false,
+     "location_indicator": "merchant",
+     "terminal_status": "active",
+     "random": "Rc7CyWi9+ULaTW3LRpl5SA==",
+     "tacqs": {
+       "xml-sim-alt": {
+         "acquirer_logid": "xml-sim",
+         "tid": "3141592-2",
+         "mid": "31415926535898",
+         "name": "XML-SIM Test Shop",
+         "city": "Zagreb",
+         "address": "Otherstreet 14",
+         "country": "HR",
+         "mcc": "5411",
+         "postal_code": "1000",
+         "tacq_status": "active"
+       }
+     }
+   }
+
+  UPDATE RESPONSE:
+
+  {
+    "terminal_id": 8,
+    "authenticity_token": "authenticity token 1234",
+    "secret": "secret1234",
+    "name": "some-name",
+    "tid": "some-tid",
+    "mid": "some-mid",
+    "terminal_parameters": {
+    },
+    "load_balancer": "DummyBalancer",
+    "default_acquirer_logid": "xml-sim",
+    "installment_options": "DummyInstallments",
+    "attended": true,
+    "debug": false,
+    "location_indicator": "merchant",
+    "terminal_status": "active",
+    "created_at": "2016-09-13 18:26:09 +0200",
+    "updated_at": "2016-09-13 18:26:19 +0200",
+    "version": 2,
+    "tacqs": {
+      "xml-sim": {
+        "logid": "xml-sim",
+        "acquirer_logid": "xml-sim",
+        "tid": "3141592",
+        "mid": "31415926535898",
+        "name": "XML-SIM Test Shop",
+        "city": "Zagreb",
+        "address": "Otherstreet 14",
+        "country": "HR",
+        "mcc": "5411",
+        "postal_code": "1000",
+        "status": "no-change",
+        "created_at": "2016-09-13 18:26:09 +0200",
+        "updated_at": "2016-09-13 18:26:09 +0200",
+        "tacq_status": "active"
+      },
+      "xml-sim-alt": {
+        "logid": "xml-sim-alt",
+        "acquirer_logid": "xml-sim",
+        "tid": "3141592-2",
+        "mid": "31415926535898",
+        "name": "XML-SIM Test Shop",
+        "city": "Zagreb",
+        "address": "Otherstreet 14",
+        "country": "HR",
+        "mcc": "5411",
+        "postal_code": "1000",
+        "status": "created",
+        "created_at": "2016-09-13 18:26:19 +0200",
+        "updated_at": "2016-09-13 18:26:19 +0200",
+        "tacq_status": "active"
+      }
+    },
+    "status": "updated"
+  }
+
+
+  SHOW REQUEST:
+
+  {
+    "authenticity_token": "authenticity token 1234",
+    "random": "Sd/gkgnqhS54C+rwdxbecQ=="
+  }
+
+
+  SHOW RESPONSE - exactly the same output as the response of the last update:
+
+  {
+    "terminal_id": 8,
+    "authenticity_token": "authenticity token 1234",
+    "secret": "secret1234",
+    "name": "some-name",
+    "tid": "some-tid",
+    "mid": "some-mid",
+    "terminal_parameters": {
+    },
+    "load_balancer": "DummyBalancer",
+    "default_acquirer_logid": "xml-sim",
+    "installment_options": "DummyInstallments",
+    "attended": true,
+    "debug": false,
+    "location_indicator": "merchant",
+    "terminal_status": "active",
+    "created_at": "2016-09-13 18:26:09 +0200",
+    "updated_at": "2016-09-13 18:26:19 +0200",
+    "version": 2,
+    "tacqs": {
+      "xml-sim": {
+        "logid": "xml-sim",
+        "acquirer_logid": "xml-sim",
+        "tid": "3141592",
+        "mid": "31415926535898",
+        "name": "XML-SIM Test Shop",
+        "city": "Zagreb",
+        "address": "Otherstreet 14",
+        "country": "HR",
+        "mcc": "5411",
+        "postal_code": "1000",
+        "status": "active",
+        "created_at": "2016-09-13 18:26:09 +0200",
+        "updated_at": "2016-09-13 18:26:09 +0200",
+        "tacq_status": "active"
+      },
+      "xml-sim-alt": {
+        "logid": "xml-sim-alt",
+        "acquirer_logid": "xml-sim",
+        "tid": "3141592-2",
+        "mid": "31415926535898",
+        "name": "XML-SIM Test Shop",
+        "city": "Zagreb",
+        "address": "Otherstreet 14",
+        "country": "HR",
+        "mcc": "5411",
+        "postal_code": "1000",
+        "status": "active",
+        "created_at": "2016-09-13 18:26:19 +0200",
+        "updated_at": "2016-09-13 18:26:19 +0200",
+        "tacq_status": "active"
+      }
+    }
+  }

@@ -1,0 +1,6 @@
+#!/bin/sh
+mkdir -p tmp/pids 2>/dev/null
+mkdir log 2>/dev/null
+
+export MALLOC_ARENA_MAX=2
+bundle exec puma -v -C config/puma.rb

@@ -1,0 +1,511 @@
+VERSION
+
+  0.1
+
+GENERAL INSTRUCTIONS
+
+  1. take note of the usual problems when integrating REST services, specifically content-type and accept HTTP headers, .json extension and use of correct HTTP verb (post/put/get/...)
+  2. use the 'status' field to get API response status, not HTTP response code, the response code for errors *may* be changed to 202 before production
+  3a. note that there may be response fields which aren't a part of the specification, I left them intentionally in the response examples (id, created_at, ...), don't count on them as they may be subject to change without prior notice (you're free to ask for them to be a part of the spec though)
+  3b. don't let the client application break if it encounters extra response parameters (mass unrestricted attribute assignment will do this, for example)
+  4. boolean fields are coded as JSON booleans true/false and are present in digests as strings "true"/"false"
+  5. parametrize the API host url, this will be subject to change and will be different between test and production systems
+  6. response timeout is at 30 seconds and subject to change
+  7. the server component is subject to change in the future, but hopefully not a lot
+  8. the test/demo server is at https://infoswitch.herokuapp.com
+
+
+MESSAGE SPECIFICATION, configure-terminal
+
+  POST /api/v1.0/configure-terminal
+
+  Request:
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom - custom request components, they will be arranged on per-project basis
+    version
+
+  Response:
+    version
+    mac_key - base64 encoded mac key (for message authenticity checks, later stage of the project)
+    mac_key_kcv - hex coded mac key key check value ("The Key Check Value for any DES key will be computed by encrypting 8 bytes of '00' using ECB 3DES with the key concerned")
+    pin_key  - PIN key (for pin reencryption)
+    pin_key_kcv
+    data_key  - data key (for voucher encryption for example)
+    data_key_kcv
+    terminal_parameters - as defined in the terminal_parameters JSON on the host, a hash structure
+    server_time  - localized time on POS time zone
+     + more to be added later
+
+  Note, see this gist on how to decrypt a key and test its KCV: https://gist.github.com/bbozo/8bd7391ed70afc5d3542383c78d2badb
+
+
+MESSAGE SPECIFICATION, close-day
+
+  Note: technical reversals, and transactions that were reversed do not enter into the close-day totals.
+
+  POST /api/v1.0/close-day
+
+  Request:
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom - custom request components, they will be arranged on per-project basis
+    batch_id - as seen by the terminal
+    authorize_amount - as seen by the terminal
+    authorize_count - etc..
+    purchase_amount
+    purchase_count
+    capture_amount
+    capture_count
+    void_amount
+    void_count
+    refund_amount
+    refund_count
+    direct_payment_amount
+    direct_payment_count
+
+  Response
+    status - 'approved' (all OK), 'mismatch' (totals or batch ID doesn't match, alert), 'error', ....
+    batch_id - as seen by the host
+    authorize_amount - as seen by the host
+    authorize_count  - etc..
+    purchase_amount
+    purchase_count
+    capture_amount
+    capture_count
+    void_amount
+    void_count
+    refund_amount
+    refund_count
+    direct_payment_amount
+    direct_payment_count
+
+
+MESSAGE SPECIFICATION, prepare transaction
+
+  Attempts DCC (when DCC flag is true), gives info about installment possibilities etc...
+
+  Note: you can force different billing currencies in development by forming an amount with first two digits "36" or "336" and
+    last 3 digits the numeric currency code, such as "36840" for USD, "36191" for HRK, or "336191" etc
+   
+  POST /api/v1.0/prepare-transaction
+
+  Request
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom - custom request components, they will be arranged on per-project basis
+    amount
+    card_data_entry
+    cardholder_authentication
+    currency
+    expiration_date
+    number_of_installments
+    grace_period - number of days to delay payment
+    systan
+    pan
+    track2
+    dcc - boolean: true, false
+    transaction_type - prepare
+    exp_transaction_type - expected transaction type to come: authorize, purchase, ...
+    created_at
+
+  Response
+    authenticity_token
+    acquirer
+    tid
+    mid
+    systan
+    transaction_type
+
+    installments, if possible:
+      brand - visa, master, ...
+      range - 671111, 671115
+      min_amount - 50000, # for 500.00
+      min_installments - minimum number of installments, typically 2
+      max_installments - maximum number of installments, ie 10, 12, ...
+      currency - that min_amount must be in some currency, this is it
+      issuer - issuer of the card, if known
+
+    installments, if NOT possible:
+      error - reason why they can't be done (it's an authorization, the amount is too low, the BIN is not right, ...)
+
+    in addition, if you requested DCC, you will get a dcc field containing a hash:
+      dcc_performed
+      amount
+      currency
+      billing_amount
+      billing_currency
+      currency_exchange_margin
+      currency_exchange_rate
+      currency_exchange_provider
+      reference_number # if trx approved
+      approval_code # if trx approved
+      response_code
+      response_message
+      status
+
+    error - in case of errors
+
+
+MESSAGE SPECIFICATION, authorization or purchase
+
+  POST /api/v1.0/authorize-or-purchase
+
+  Request
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom - custom request components, they will be arranged on per-project basis
+    amount
+    card_data_entry
+    cardholder_authentication
+    currency
+    cvv # if keyed entry and CVV entry allowed
+    emv_data # if EMV transaction
+    expiration_date
+    number_of_installments
+    systan
+    pan
+    pin_block  # if online pin trx: hex-coded
+    pin_format # if online pin trx: ISO0, ...
+    track1
+    track2
+    track3
+    transaction_type - authorize or purchase
+    created_at
+    dcc_rrn                 # retrieval reference number of the DCC transaction, present only if DCC is approved by acquirer & accepted by client
+    dcc_accepted_by_client  # confirmation that the client approved the DCC process
+    offline           # true if offline transaction
+    approval_code     # only if offline transaction
+    voice_referral_rrn  # set to the RRN of the first transaction in the case of a voice referral response
+    psd2_initiating_trx_rrn # set to RRN of the first transaction attempt in the case of a PSD2-SCA single-tap authorization
+
+    * e-commerce specific attributes
+        ch_full_name
+        ch_address
+        ch_phone
+        ch_city
+        ch_ip
+        ch_country
+        veres_status
+        pares_status
+        xid
+        ds_xid # if cardholder_authentication is 3d-secure2
+        eci
+        cavv
+        sca_exemption
+
+
+  Response
+    authenticity_token
+    acquirer
+    tid
+    mid
+    systan
+    approval_code # if trx approved
+    emv_data # if EMV transaction
+    reference_number # if trx approved
+    response_code
+    response_message
+    status
+    transaction_type
+    dcc_performed
+    amount
+    currency
+    billing_amount
+    billing_currency
+    currency_exchange_margin
+    currency_exchange_rate
+    currency_exchange_provider
+    error - in case of errors
+
+
+MESSAGE SPECIFICATION, capture, void, refund, adjustment
+
+  capture: captures funds reserved with authorize
+  void:    releases funds reserved with authorize
+  refund:  releases funds charged with capture or purchase
+  adjustment: adjusts the initial authorization/purchase amount (ie: for tipping)
+
+  POST /api/v1.0/capture
+  POST /api/v1.0/void
+  POST /api/v1.0/refund
+  POST /api/v1.0/adjustment
+
+  Request
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom - custom request components, they will be arranged on per-project basis
+    amount
+      * for capture: the amount that needs to be captured
+      * for void/refund: the amount which will be voided/refunded
+      * for adjustment: the new value of the initial authorization/purchase amount
+    currency
+    systan
+    original_rrn - rrn of the initial authorization/purchase
+    transaction_type - refund, capture, void
+    created_at
+    offline           # true if offline transaction
+    approval_code     # only if offline transaction or input_method == keyed
+    input_method - accepted values: ecr and keyed(default value if nothing is set); ecr = machine data entry; keyed = manual data entry
+
+    + cardholder data attributes, as in authorize or purchase if you are performing a card present refund/void
+        pan
+        cvv
+        pin_block
+        pin_block_format
+        emv_data
+        track1
+        track2
+        track3
+        expiration_date
+        card_data_entry
+        cardholder_authentication
+
+  Response
+    acquirer
+    mid
+    tid
+    authenticity_token
+    systan
+    approval_code
+    reference_number
+    response_code
+    response_message
+    status
+    transaction_type
+    dcc_performed
+    amount
+    currency
+    billing_amount
+    billing_currency
+    currency_exchange_margin
+    currency_exchange_rate
+    currency_exchange_provider
+    error - in case of errors
+
+
+MESSAGE SPECIFICATION, technical-reversal
+
+  Reverses a transaction (authorize, purchase, capture, void, refund), typically due to a timeout error.
+  Technical reversals, and transactions that were reversed do not enter into the close-day totals.
+
+  POST /api/v1.0/technical-reversal
+
+  Request
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom - custom request components, they will be arranged on per-project basis
+    systan
+    original_systan - systan of the transaction that is being reversed
+    transaction_type - technical_reversal
+    reversal_reason - 'timeout', 'exception', 'emv', 'ecr', 'user_timeout', 'user_cancel', ...
+    created_at
+
+  Response
+    acquirer
+    mid
+    tid
+    authenticity_token
+    systan
+    approval_code
+    reference_number
+    response_code
+    response_message
+    status
+    transaction_type
+    dcc_performed
+    amount
+    currency
+    billing_amount
+    billing_currency
+    currency_exchange_margin - an amount in base currency (from the POS request)
+    currency_exchange_rate   - a floating point currency exchange rate
+    currency_exchange_provider
+    error - in case of errors
+
+
+MESSAGE SPECIFICATION, file upload
+
+  POST /file-api/v1.0/upload
+
+Message body is completely free-form, whatever you put in the message body will end up in the uploaded file.
+
+The host will expect a "is-options" HTTP header should you want to pass additional options, the format of the
+field is
+  key1:value1 key2:value2 ...
+
+Possible options are:
+  ENCRYPTION - if present, will encrypt the data, if not, it won't, use this only for sensitive materials
+  FILE_NAME - optional
+  TRANSACTION_ID - if present will associate the file with a transaction belonging to the same terminal
+
+See api_clients for a working example request with curl.
+
+The response will be a JSON containing:
+
+  file_id - reference to the uploaded file
+  status  - approved, ideally
+  encryption - if encryption was requested
+  file_name - if request was with file_name param
+  transaction_id - if request was with transaction_id param
+    
+    
+FIELD SPECIFICATION
+
+  acquirer acquirer which performed the authorization
+  amount transaction amount
+  application_version current application version of the mobile device
+  authenticity_token autogenerated value for merchant account, can be found under merchant settings
+  approval_code approval code from issuer in response
+  card_data_entry possible values are 'emv', 'magstripe', 'fallback', 'keyed', 'emv_cless', 'fallback_cless', 'magstripe_cless', 'e-commerce', 'moto'
+  cardholder_authentication possible values are 'signature', 'offline pin', 'online pin', 'cvv', 'nocvm' (with cless for example, when no CVM is performed), 'ver_by_dev' (when a device verifies the user, such as a mobile phone, Apple Pay, Samsung Pay etc), '3d-secure'
+  pos_entry_mode, i.e. '051', like in the 9F39 emv tag
+  cvv may be present in case of keyed entry, MUST BE REPLACED WITH encrypted_cvv BEFORE PRODUCTION
+  currency transaction currency, alpha3 iso code
+  ch_email e-mail of cardholder, if receipt is sent by email
+  ch_mobile_number mobile phone number of cardholder, if receipt is sent by SMS
+  emv_data a data structure, TBD if in BER TLV or as a JSON hash
+  expiration_date YYMM, from track 2 (either on magstripe or EMV) or from keyed entry
+  language used for errors localization, possible values are en or hr
+  masked_pan masked PAN
+  pin_block base64 coded PIN block, present in case of online PIN transaction
+  pan Primary Account Number, MUST BE REPLACED WITH encrypted_pan BEFORE PRODUCTION
+  number_of_installments range 2-12, excluded when not an installment transaction
+  order_number SHA1 hex digest composed of Device UID and transaction number (phone needs to maintain internal transaction counter) - this is done to ensure order_number uniqueness across multiple devices and is negotiable if you have better suggestions or implementational reasons for change
+  reference_number transaction reference number from acquirer
+  response_code 4-digit response code
+  response_message a response message, should in theory be mappable through combination of language and response code
+  status approved, declined, error, ...
+  track1 if available, without sentinel and lrc, MUST BE REPLACED WITH encrypted_track1 BEFORE PRODUCTION
+  track2 Track 2, without sentinel and lrc, MUST BE REPLACED WITH encrypted_track2 BEFORE PRODUCTION
+  track3 if available, without sentinel and lrc, MUST BE REPLACED WITH encrypted_track3 BEFORE PRODUCTION
+  transaction_type possible values are authorize, purchase, capture, refund or void
+  version current parameter version of the mobile device
+
+  dcc_performed, was DCC provided for this transaction?
+  amount, amount from request
+  currency, currency from request
+  billing_amount, amount to be billed from client
+  billing_currency, currency to be billed from client
+  currency_exchange_margin, exchange rate margin
+  currency_exchange_rate, exchange rate
+  currency_exchange_provider, who provided DCC, typically the same as the acquirer
+  
+    
+AUTHENTICATION HTTP HEADER SPECIFICATION
+
+  The HTTP Authentication follows the HTTP specification (https://www.w3.org/Protocols/rfc2616/rfc2616-sec14.html) and
+  the format is as follows:
+
+    'Authorization: #{algorithm_type} #{authenticity_token} #{digest}'
+
+  For example:
+
+    'Authorization: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 a9c939f2df63fbde37f04f7291c2d2714b8758175d63d28af333af9195d75dd23997b05acfd49fee9c73255fa957a70c1c7404889618edcd4251a0d7c525f3f1'
+
+  To formula for the digest is as follows (note the unix-style LF line-endings):
+
+    Digest::SHA512.hexdigest("#{terminal_secret}\n#{uri_path}\n#{raw_request}")
+
+  For example, given a close-day request to https://infoswitch.herokuapp.com/api/v1.0/close-day (uri path is /api/v1.0/close-day)
+  with body (without ' body length in this example is 179):
+
+    '{"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","random":"UK4SOmlyue68sNC//iKwng==","batch_id":1}'
+
+  and a terminal with
+    authenticity_token: '1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60'
+    secret: 'secret!1value'
+
+  the digest calculation is as follows:
+
+    Digest::SHA512.hexdigest(
+      'secret!1value' + "\n" +
+      '/api/v1.0/close-day' + "\n" +
+      '{"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","random":"UK4SOmlyue68sNC//iKwng==","batch_id":1}'
+    )
+
+  equals a9c939f2df63fbde37f04f7291c2d2714b8758175d63d28af333af9195d75dd23997b05acfd49fee9c73255fa957a70c1c7404889618edcd4251a0d7c525f3f1
+  from the example above.
+
+  In development in case you send the wrong digest the application will send you a digest_hint field with the expected
+  clear value behind the SHA512 hash.
+
+  Note on algorithm type subfield:
+    so far only InfoSwitch-HMAC-SHA512-fixed is implemented, but the idea is to allow session key and dukpt message
+    signing in the future.
+
+  Note: you can optionally extend the authorization header with one extra parameter which should be random,
+    this will replace 'raw_body' in the digest generation in cases where we don't want to perform digest
+    on the whole file body, such as in the file-upload API, for example:
+
+    'Authorization: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 a9c939f2df63fbde37f04f7291c2d2714b8758175d63d28af333af9195d75dd23997b05acfd49fee9c73255fa957a70c1c7404889618edcd4251a0d7c525f3f1 random_value'
+
+    and the digest calculation is:
+
+        Digest::SHA512.hexdigest(
+          'secret!1value' + "\n" +
+          '/api/v1.0/close-day' + "\n" +
+          'random_value'
+        )
+
+
+
+SEE IT IN ACTION
+
+  Play with the scripts in doc/api_clients, for example:
+
+    ./api_call.sh configure-terminal
+    ./api_call.sh authorize-or-purchase
+    ./api_call.sh close-day
+
+  Log into the test admin interface & see the results of your requests at http://infoswitch-admin.herokuapp.com/
+
+ 
+AN EXAMPLE POS FLOW FROM CONFIGURATION TO CLOSE DAY:
+
+  $ ./api_call.sh configure-terminal
+
+REQUEST: {"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","random":"adzTuJI1fYBDjk2kXXgKXQ==","version":0}
+auth header: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 b11a4046d813b388b5598b981f4b6bc533a68217688b096c5f8a726c26b3ce3cfd4cea98ed5635e6b8c807409d9286c6b0b80bb425df912bb222315415278e68
+
+RESPONSE: {"version":1,"pin_key":"zHb4G9PP5eS/EeKEw6xJS8x2+BvTz+Xk","pin_key_kcv":"dea31c","data_key":"sCrBXwSkLW0PpmZ3WnStLbAqwV8EpC1t","data_key_kcv":"1240c5","mac_key":"DdrmOmOOmjn2v0ATHrbKDg3a5jpjjpo5","mac_key_kcv":"4e40ac","supported_installments":[{"brand":"master","range":[541333,54139],"min_amount":50000,"min_installments":2,"max_installments":12,"currency":191,"issuer":"xml-sim"},{"brand":"visa","range":[411111,4118],"min_amount":49900,"min_installments":3,"max_installments":10,"currency":191,"issuer":"xml-sim"}],"server_timestamp":1473783969}
+
+  $ ./api_call.sh authorize-or-purchase
+
+REQUEST: {"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","transaction_type":"authorize","amount":10001,"currency":"840","created_at":"2016-08-02 11:45:17 +0200","systan":225313,"random":"3EH38p+yK4rXsDnQmrZbrg==","pan":"4111111111111111","expiration_date":"0218","track2":"4111111111111111=0508123456789","emv_data":{"84":"A0000000049999C000010560","8F":"04","82":"5800","9F02":"000000023398","95":"0000001000","9A":"100109","9C":"00","9F36":"0001","9F37":"D8B57618","9F26":"45B2B2B634ADB290","9F27":"80","9F10":"0D10A50003020800C75900000000000000FF","9F34":"410302"},"card_data_entry":"emv","cardholder_authentication":"offline pin"}
+auth header: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 1747e1938e824e890d034c79e49db38ef815de73f635217598e670a96063c3914c3cde497d426c81cfabc5114790e00b68db46a120ec60825c2fd9493335bb9e
+
+RESPONSE: {"request_id":89,"response_id":90,"acquirer":"xml-sim","mid":"47847487438734","tid":"4874844","authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","systan":225313,"approval_code":"64829 ","emv_data":{"8A":"3030","91":"1DDC88F25707119B3030"},"reference_number":89,"acquirer_response_code":"00","response_code":"0000","response_message":"transaction approved","status":"approved","transaction_type":"authorize","dcc_performed":false,"amount":10001,"currency":840,"billing_amount":10001,"billing_currency":840,"currency_exchange_margin":0,"currency_exchange_rate":1.0,"currency_exchange_provider":null}
+
+  $ ./referencing_api_call.sh capture 89
+
+REQUEST: {"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","transaction_type":"capture","original_rrn":89,"amount":10001,"currency":840,"created_at":"2016-08-02 11:46:41 +0200","systan":524134,"random":"2bitA5Ggc0HFKWDZO+0nIg=="}
+auth header: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 84b6b828c38476e3afaf5e6307591a7c09c283ca40b19f50ef600329ac0dc55201a4b524a62fa3c25623837a532233eb86e02cd2796f37c9fff6c5355a8e3627
+
+RESPONSE: {"request_id":91,"response_id":92,"acquirer":"xml-sim","mid":"47847487438734","tid":"4874844","authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","systan":524134,"approval_code":"839517","reference_number":89,"acquirer_response_code":"00","response_code":"0000","response_message":"transaction approved","status":"approved","transaction_type":"capture","dcc_performed":false,"amount":10001,"currency":840,"billing_amount":10001,"billing_currency":840,"currency_exchange_margin":0,"currency_exchange_rate":1.0,"currency_exchange_provider":null}
+
+  $ ./referencing_api_call.sh refund 89
+
+REQUEST: {"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","transaction_type":"refund","original_rrn":89,"amount":10001,"currency":840,"created_at":"2016-08-02 11:46:57 +0200","systan":852087,"random":"VUdPfUHdEsJre7uApy5qZA=="}
+auth header: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 cb961310478cb3fd578bc60fea7701a3c170931ad74b66d00112c8634bce4fab76a39eb894207cf4ee529e9532588b215c91c7d2020816e34fcbc75934f7fb2e
+
+RESPONSE: {"request_id":93,"response_id":94,"acquirer":"xml-sim","mid":"47847487438734","tid":"4874844","authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","systan":852087,"approval_code":"709105","reference_number":89,"acquirer_response_code":"00","response_code":"0000","response_message":"transaction approved","status":"approved","transaction_type":"refund","dcc_performed":false,"amount":10001,"currency":840,"billing_amount":10001,"billing_currency":840,"currency_exchange_margin":0,"currency_exchange_rate":1.0,"currency_exchange_provider":null}
+
+  $ ./api_call.sh close-day
+
+REQUEST: {"authenticity_token":"1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60","application_version":"1.0 Blue Penguin","random":"aGE4Tn86wtN4Vb5e8tf4ug==","batch_id":1,"refund_amount":10001,"refund_count":1,"authorize_amount":10001,"authorize_count":1,"capture_amount":10001,"capture_count":1}
+auth header: InfoSwitch-HMAC-SHA512-fixed 1594d3570566b7f269d9710a2aa29ca55403d14a4c5a3989b1450749c676cd60 8547dab0c9b6dfb3d7a1127d5369bfa858df6e5295e70c6e8eea7c02935786f90d0e23f96b78fccd70ceabec1d2cd7093ff15f331ef62f9c18dcbcabbc0a7a8f
+
+RESPONSE: {"status":"approved","batch_id":1,"authorize_amount":10001,"authorize_count":1,"purchase_amount":0,"purchase_count":0,"capture_amount":10001,"capture_count":1,"void_amount":0,"void_count":0,"refund_amount":10001,"refund_count":1,"server_time":"2016-08-02 11:47:24 +0200"}

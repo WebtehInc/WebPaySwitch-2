@@ -1,0 +1,32 @@
+<message-logger class="org.jpos.message_logger.MessageLogger" logger="Q2" name="message-logger">
+	<queue name="Bank-in">
+		<masked-fields>45 52</masked-fields>
+		<pan-field>2</pan-field>
+		<track2-field>35</track2-field>
+	</queue>
+	<queue name="Bank-out">
+		<masked-fields>45 52</masked-fields>
+		<pan-field>2</pan-field>
+		<track2-field>35</track2-field>
+	</queue>
+	<queue name="VidanovaPos-in">
+		<masked-fields>45 52</masked-fields>
+		<pan-field>2</pan-field>
+		<track2-field>35</track2-field>
+	</queue>
+	<queue name="VidanovaPos-out">
+		<masked-fields>45 52</masked-fields>
+		<pan-field>2</pan-field>
+		<track2-field>35</track2-field>
+	</queue>
+	<queue name="VidanovaFdmsPos-in">
+		<masked-fields>45 52</masked-fields>
+		<pan-field>2</pan-field>
+		<track2-field>35</track2-field>
+	</queue>
+	<queue name="VidanovaFdmsPos-out">
+		<masked-fields>45 52</masked-fields>
+		<pan-field>2</pan-field>
+		<track2-field>35</track2-field>
+	</queue>
+</message-logger>

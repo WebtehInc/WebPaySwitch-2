@@ -1,0 +1,14 @@
+<vidanova-fdms-pos-logon-mgr class="org.jpos.logon_manager.LogonManager" logger="Q2">
+	
+	<property name="protocol" value="VidanovaFdmsPos-bank" />
+
+	<property name="timeout" value="30000" />
+	<property name="echo-interval" value="30000" />
+	<property name="logon-interval" value="43200000" />
+
+	<property name="incoming-queue" value="VidanovaFdmsPos-channel.unhandled" />
+
+	<property name="do-logon" value="true" />
+	<property name="messages" value="messages/VidanovaFdmsPos.xml" />
+
+</vidanova-fdms-pos-logon-mgr>

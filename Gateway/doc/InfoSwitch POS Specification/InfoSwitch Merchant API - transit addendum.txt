@@ -1,0 +1,126 @@
+MESSAGE SPECIFICATION, prepare transaction => only intended for iUC
+
+  For each TAP, we expect the iUC to send a prepare-transaction request with following structure:
+
+
+  POST /api/v1.0/prepare-transaction
+
+  Request
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    language
+    custom: {temp_tokenize:true, transport_tap:true}
+    amount # suvisno??? ne - uvijek je isto - nije novi protokol
+    card_data_entry
+    cardholder_authentication
+    emv_data
+    currency
+    expiration_date
+    systan
+    pan
+    track2
+    transaction_type - prepare
+    exp_transaction_type - expected transaction type to come: authorize, purchase, ... # isto mozda suvisno? - ne - uvijek je isto - nije novi protokol
+    created_at
+
+  Response
+    authenticity_token
+    acquirer
+    tid
+    mid
+    systan
+    transaction_type
+    issuer - issuer of the card, if known
+
+    error - in case of errors
+
+
+BORNA: authorize-or-purchase is exactly the same as from the POS with following exemptions:
+	1. sensitive_data needs to be set as below
+	2. custom attributes needs to come with transport_window_open: true
+	3. sensitive data fields such as pan, emv_data, expiration date, cvv etc etc are omitted
+
+BORNA: We should copy-paste for them the authentication part from the basic spec => send them also Infoswitch - Merchant API - Basic spec - or make it required reading in the opening part
+ - in the GENERAL INSTRUCTIONS part - "Please check Merchant API Basic" (exact file name) in general and "AUTHENTICATION HTTP HEADER SPECIFICATION" in particular on how to form auth headers
+
+MESSAGE SPECIFICATION, authorization or purchase => for Radcom BO, nominal request
+
+  POST /merchant-api/v1.0/authorize-or-purchase
+
+  Window opening message structure:
+
+  Request
+    amount
+    authenticity_token or terminal-id???: "Ingenico/iUC Serial Number"
+    sensitive-data: "temp-token://authenticity_token-systan" # systan from the original prepare/tap request
+    transport_window_open: true
+    random - just a random string, used for digest generation
+    systan # trebaju li novi generirat?  
+    transaction_type: authorize
+    created_at
+
+  Response
+    authenticity_token
+    acquirer
+    tid
+    mid
+    systan
+    approval_code # if trx approved
+    emv_data # if EMV transaction
+    reference_number # if trx approved
+    response_code
+    response_message
+    status
+    transaction_type
+    dcc_performed
+    amount
+    currency
+    billing_amount
+    billing_currency
+    currency_exchange_margin
+    currency_exchange_rate
+    currency_exchange_provider
+    error - in case of errors
+
+
+
+MESSAGE SPECIFICATION, authorization or purchase => for Radcom BO, clearing request
+
+  POST /merchant-api/v1.0/authorize-or-purchase
+
+  Window closing message structure:
+
+  Request
+    amount
+    authenticity_token or terminal-id???: "Ingenico/iUC Serial Number"
+    sensitive-data: "previous-trx://transaction-rrn" # transaction-rrn = reference_number from the last approved nominal response
+    transport_window_close: true
+    random - just a random string, used for digest generation
+    systan
+    transaction_type: purchase
+    created_at
+
+  Response
+    authenticity_token
+    acquirer
+    tid
+    mid
+    systan
+    approval_code # if trx approved
+    emv_data # if EMV transaction
+    reference_number # if trx approved
+    response_code
+    response_message
+    status
+    transaction_type
+    dcc_performed
+    amount
+    currency
+    billing_amount
+    billing_currency
+    currency_exchange_margin
+    currency_exchange_rate
+    currency_exchange_provider
+    error - in case of errors
+

@@ -1,0 +1,17 @@
+# editor files
+*.swp
+*.idea
+.env
+
+# an odious piece of software
+.bundle
+
+# tmp & log folder
+/tmp
+/log
+
+# built pos specs
+infoswitch-pos-specs*.tar.bz2
+infoswitch-docs*.tar.bz2
+
+dump.rdb

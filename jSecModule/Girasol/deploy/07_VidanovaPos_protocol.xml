@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<simulator-bank-protocol name="VidanovaPos-bank" class="com.infosig.common.Protocol">
+
+	<property name="mux"  value="VidanovaPos-mux" />
+	<property name="mux-ready" value="VidanovaPos-channel.ready" />
+	<property name="acq-logid" value="vidanova-pos" />
+
+</simulator-bank-protocol>

@@ -1,0 +1,12 @@
+<giro-sim-logon-mgr class="org.jpos.logon_manager.LogonManager" logger="Q2">
+	
+	<property name="protocol" value="simulator-bank" />
+
+	<property name="timeout" value="30000" />
+	<property name="echo-interval" value="30000" />
+	<property name="logon-interval" value="43200000" />
+
+	<property name="do-logon" value="true" />
+	<property name="messages" value="messages/bank.xml" />
+
+</giro-sim-logon-mgr>

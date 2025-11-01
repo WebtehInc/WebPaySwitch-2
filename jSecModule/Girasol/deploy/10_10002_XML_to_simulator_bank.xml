@@ -1,0 +1,11 @@
+<qserver name="XML_to_simulator_bank" class="org.jpos.q2.iso.QServer" logger="Q2">
+	<attr name="port" type="java.lang.Integer">10002</attr>
+	<channel name="channel_webpay" class="org.jpos.iso.channel.XMLChannel" packager="org.jpos.iso.packager.XMLPackager">
+	</channel>
+
+	<request-listener class="com.infosig.common.SimpleForwarder" logger="Q2">
+		<property name="protocol" value="simulator-bank" />
+		<property name="timeout" value="10000" />
+	</request-listener>
+
+</qserver>

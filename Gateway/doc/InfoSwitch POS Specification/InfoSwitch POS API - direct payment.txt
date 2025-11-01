@@ -1,0 +1,173 @@
+VERSION
+
+  0.1
+
+GENERAL INSTRUCTIONS
+
+  1. take note of the usual problems when integrating REST services, specifically content-type and accept HTTP headers, .json extension and use of correct HTTP verb (post/put/get/...)
+  2. use the 'status' field to get API response status, not HTTP response code, the response code for errors *may* be changed to 202 before production
+  3a. note that there may be response fields which aren't a part of the specification, I left them intentionally in the response examples (id, created_at, ...), don't count on them as they may be subject to change without prior notice (you're free to ask for them to be a part of the spec though)
+  3b. don't let the client application break if it encounters extra response parameters (mass unrestricted attribute assignment will do this, for example)
+  4. boolean fields are coded as JSON booleans true/false and are present in digests as strings "true"/"false"
+  5. parametrize the API host url, this will be subject to change and will be different between test and production systems
+  6. response timeout is at 30 seconds and subject to change
+  7. the server component is subject to change in the future, but hopefully not a lot
+  8. the test/demo server is at https://infoswitch.herokuapp.com
+
+This is an extension of "InfoSwitch POS API - basic" document:
+
+  1. the APIs use standard InfoSwitch authentication & encryption protocols unless stated otherwise
+  2. for fields not defined here, reference the Basic manual
+
+
+POS WORKFLOW
+
+  1. the POS initiates start-payment and receives a base64-encoded image that will be
+     presented to the client. The image will mostly be a Type 2 QR code.
+      * possible transaction states are: 'approved', 'declined', 'pending' and 'error'
+      * if the transaction is 'approved' or 'declined' the POS can process it immediately
+        as such
+      * if the transaction is 'pending' - go to step 2
+
+  2. while the client scans the image and the processor processes the transaction, the POS
+     will ping the host with get-payment-status every second
+
+  3. once InfoSwitch receives an update from the host it will update the transaction state
+     to 'approved' or 'declined'
+
+  4. if the transaction expired, the POS will receive:
+      {status: 'declined, 'message': Invalid UUID or expired reference'}
+
+      the POS should execute a technical-reversal for this transaction
+
+  5. technical-reversal and refund API calls from the Basic specification should have
+     same expected effects like in the Basic spec
+
+
+MESSAGE SPECIFICATION, start-payment
+
+  POST /direct-payment/v1.0/start-payment
+
+  Request:
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+    custom - custom request components, they will be arranged on per-project basis
+    product - the product id, ie "wechat" or "crypto-exchange/BTC"
+    transaction_type - 'direct_payment'
+    qr_code_type - 'none'
+    amount
+    currency
+    created_at
+    notify_url - url on which client will be notified about transactions, optional
+
+  Response:
+    authenticity_token
+    acquirer
+    tacq
+    tid
+    mid
+    systan
+    reference_number
+    approval_code  - acquirer's transaction reference
+    response_code
+    response_message
+    acquirer_response_code
+    acquirer_response_message
+    status
+    transaction_type
+    amount
+    currency
+    custom - for custom response elements, if any
+    error - in case of errors
+
+    qr_code - base64-encoded image in the format you requested (if available)
+    qr_text - decoded text of the QR code (may not be always available)
+    uuid - transaction reference that you will use for get_payment_status API call
+
+    input_timeout - duration in seconds of displayed QR-code
+    fadeout_timeout - number of seconds POS waits after QR-code is no longer displayed
+
+
+MESSAGE SPECIFICATION, get-payment-status
+
+  POST /direct-payment/v1.0/get-payment-status
+
+    NOTE: this API call uses no authentication and does not support Embedded POS message
+      encryption specification
+
+  Request:
+    uuid - as received in start-payment response
+
+  Response:
+    systan
+    approval_code  - acquirer's transaction reference
+    reference_number
+    response_code
+    response_message
+    acquirer_response_code
+    acquirer_response_message
+    status
+    transaction_type
+    amount
+    currency
+    custom - for custom response elements, if any
+
+    OR:
+      status  - error or declined
+      message - message (ie 'Invalid UUID or expired reference')
+
+
+
+GENERAL INSTRUCTIONS - NOTIFY URL
+
+    1. Notify-Url callback is a callback that can be attached to consumer request in order to notify the consumer
+        about occurring transactions. Notifications are sent to the URL provided by the consumer.
+    2. There are only two hard problems in distributed systems:
+        1. Guaranteed order of messages
+        2. Exactly-once delivery
+    3. Callback is approved when HTTP status is in range (200 <= status < 300)
+    4. In case HTTP status is not within approved range, request will be re-sent until server is ready to accept it.
+        After first failed request, requests will be re-sent to the server for up to 2 days with increasing
+        time-intervals
+        (more frequently requests are re-sent right after failed one and more rare to the end of 2 days time span)
+
+
+    This is an extension of "InfoSwitch POS API - basic" document:
+        1. the APIs use standard InfoSwitch authentication & encryption protocols unless stated otherwise
+        2. for fields not defined here, reference the Basic manual
+
+
+    MESSAGE SPECIFICATION, transaction-callback
+
+    POST <URL PROVIDED BY CLIENT>
+
+    Headers: {"Content-Type": 'application/json', "Accepts": "application/json", "Authorization": authorization-header}
+
+    Autorization
+        authorization-header is generated by algorithm described in 'InfoSwitch POS API - basic.txt' - at AUTHENTICATION HTTP HEADER SPECIFICATION
+
+    Request
+        acquirer
+        tacq
+        mid
+        tid
+        authenticity_token
+        systan
+        approval_code
+        reference_number
+        acquirer_response_code
+        acquirer_response_message
+        response_code
+        response_message
+        status
+        transaction_type
+        qr_text
+        custom
+        uuid
+        trx_id
+
+
+    Response
+        Callback is approved when HTTP status is in range (200 <= status < 300)
+

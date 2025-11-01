@@ -1,0 +1,149 @@
+VERSION
+
+  0.1
+
+GENERAL INSTRUCTIONS
+
+  1. this document describes an authentication workflow that uses the MAC returned by the
+     configure-terminal api call from the basic document - instead of the secret attribute
+  2. the changes necessary to implement HCMAC authentication are relatively small and
+     incremental on top of the basic document, you will need to implement an extra
+     api call and apply minor changes to your current authentication stack
+  3. the basic document described message signing using the InfoSwitch-HMAC-SHA512-fixed
+     authentication algorithm, this document introduces two more:
+     InfoSwitch-HCMAC-DES-SHA512-temp and InfoSwitch-HCMAC-DES-SHA512
+  4. this document assumes that you already have the basic authentication and API calls
+     implemented and functioning and is intended to provide you with a smooth transition
+
+
+THE WORKFLOW
+
+  1. POS executes generate-temp-mac-key which requires no authentication and generates
+     an ephemeral MAC key that lasts only 1 minute + a UUID value for the key
+  2. The ephemeral MAC key & its UUID are then used to sign the configure-terminal api
+     call with the InfoSwitch-HCMAC-DES-SHA512-temp authentication algorithm explained
+     below
+  3, From this point on you have the valid MAC key for the session from
+     configure-terminal and you use InfoSwitch-HCMAC-DES-SHA512 to sign all other
+     messages with the host
+
+
+TO SUMMARIZE
+
+  1. NO AUTHENTICATION to execute generate-temp-mac-key
+  2. InfoSwitch-HCMAC-DES-SHA512-temp authentication to execute configure-terminal
+  3. InfoSwitch-HCMAC-DES-SHA512 authentication to execute everything else
+
+
+MESSAGE SPECIFICATION, generate-temp-mac-key
+
+  Requires no authentication and generates an ephemeral short-lived MAC key and its assigned key UUID, you will use
+  both to sign the configure-terminal api call.
+
+  POST /auth-api/v1.0/generate-temp-mac-key
+
+  Request:
+    authenticity_token
+    application_version
+    random - just a random string, used for digest generation
+
+  Response:
+    status
+    uuid - a string that you will use to generate an InfoSwitch-HCMAC-DES-SHA512-temp authorization header
+    key - the temporary mac key (temp_mac) encrypted under the TMK of the POS
+
+  Note: since this call has no authentication the key is given without the KCV
+
+
+HCMAC(key, clear_text) DIGEST SPECIFICATION
+
+  The formula to calculate the digest in the basic specification - the HMAC - was
+  generated with the following formula:
+
+    Digest::SHA512.hexdigest("#{terminal_secret}\n#{uri_path}\n#{raw_request}")
+
+  HCMAC is a simple transformation of this process:
+
+    1. you generate the SHA512 hash without the terminal secret:
+
+          clear_digest = Digest::SHA512.hexdigest(clear_text = "#{uri_path}\n#{raw_request}")
+
+    2. generate an IV and encrypt the clear_digest using DESEde/CBC mac key, glue those together:
+
+          hcmac = "#{iv}#{des_encrypt(clear_digest, iv: iv)}"
+
+    3. and encode the result in Base64 => you have your HCMAC
+
+
+  Example, calculate HCMAC(mac_key, clear_text):
+
+    Assuming a fixed mac_key of a1707a2073cb8fe37a8ff231cd8f022c with kcv 81ec17 and the clear text of:
+
+    clear_text = "/api/v1.0/configure-terminal\n{\"key_format\":\"raw\",\"version\":0,\"application_version\":\"Nexgo N5 HR attended v1.0.1\",\"authenticity_token\":\"NEXGO-N5/N500W200502\",\"random\":\"/XdFXrsJTbyGQ8aN4N9Xv5a7n733hmgJZ3V40iBM\\n\"}"
+
+    Step 1:
+      clear_digest = Digest::SHA512.base64digest(clear_text) == "EBhhfhZi/MShed2u8SQaIi11SCvXIh79D6jHjP7Q+6UP4bOYJ8pV6lrq0YrRHWiz81E+JdkjlWwaws22qnu48g=="
+
+    Step 2:
+      iv = generate_iv() == '359abdf87e80a631'
+      des_encrypt(clear_digest, iv: iv) == 'ab2f7fc925b322145c7a1dd0bc760e3b8f47a842cefd6bf3136c62a7296678e959b413ce6245dde4cda2f27e1e3d0c7cf0730bf3da333ac10a0ee616ab4c6ffc'
+
+      hcmac = "#{iv}#{des_encrypt(clear_digest, iv: iv)}" == '359abdf87e80a631ab2f7fc925b322145c7a1dd0bc760e3b8f47a842cefd6bf3136c62a7296678e959b413ce6245dde4cda2f27e1e3d0c7cf0730bf3da333ac10a0ee616ab4c6ffc'
+
+    Step 3:
+      base64_encode(hcmac) == "NZq9+H6ApjGrL3/JJbMiFFx6HdC8dg47j0eoQs79a/MTbGKnKWZ46Vm0E85iRd3kzaLyfh49DHzwcwvz2jM6wQoO5harTG/8"
+
+    You now have your HCMAC generated under key with kcv 81ec17,
+
+      HCMAC(mac_key, clear_text) == "NZq9+H6ApjGrL3/JJbMiFFx6HdC8dg47j0eoQs79a/MTbGKnKWZ46Vm0E85iRd3kzaLyfh49DHzwcwvz2jM6wQoO5harTG/8"
+
+
+AUTHENTICATION HEADER SPECIFICATION: InfoSwitch-HCMAC-DES-SHA512-temp
+
+  This authentication mechanism uses the response elements from generate-temp-mac-key: uuid and key,
+  you will use it only to authenticate the configure-terminal API call.
+
+  Authorization header format is:
+
+    'Authorization: InfoSwitch-HCMAC-DES-SHA512-temp #{authenticity_token} #{uuid}:#{HCMAC(temp_mac, clear_text)}'
+
+  For example, let's say a POS has the TMK 574c232a5857f4b99da4b002e92cc1c8574c232a5857f4b9 with KCV e33975, and the
+  POS received the following generate-temp-mac-key response:
+
+  "response": {
+    "status": "approved",
+    "uuid": "bb771c43-b0d9-440f-88f3-a7ac1d99a2d3",
+    "key": "YkbPchsFuTqZKg2QWlmQQ2JGz3IbBbk6"
+  }
+
+  The POS imports this key as key with KCV 81ec17 like in the HCMAC generation example and generates the following
+  authentication header:
+
+    "InfoSwitch-HCMAC-DES-SHA512-temp NEXGO-N5/N500W200502 bb771c43-b0d9-440f-88f3-a7ac1d99a2d3:NZq9+H6ApjGrL3/JJbMiFFx6HdC8dg47j0eoQs79a/MTbGKnKWZ46Vm0E85iRd3kzaLyfh49DHzwcwvz2jM6wQoO5harTG/8"
+
+  This authentication header will allow you to execute configure-terminal and from this point on you will use
+  the MAC key returned by configure-terminal - until the next configure-terminal call.
+
+
+AUTHENTICATION HEADER SPECIFICATION: InfoSwitch-HCMAC-DES-SHA512
+
+  This authentication mechanism is used for all messages except configure-terminal (and get-temp-mac-key ofc).
+
+  Authorization header format is:
+
+    'Authorization: InfoSwitch-HCMAC-DES-SHA512 #{authenticity_token} #{HCMAC(mac_key, clear_text)}'
+
+  Example, let's say that the POS from the previous example received the following mac key from the host in
+  configure-terminal:
+
+    "mac_key": "PjjvaP1c1uXRFQ6rCa0jmz4472j9XNbl",
+    "mac_key_kcv": "f56c43"
+
+  Then given the clear_text of an authorization message:
+
+    clear_text = "/api/v1.0/authorize-or-purchase\n{\"amount\":10200,\"card_data_entry\":\"emv\",\"cardholder_authentication\":\"nocvm\",\"created_at\":\"2020-03-27T17:07:29Z\",\"currency\":191,\"emv_data\":{\"9F06\":\"A0000000041010\",\"5F2A\":\"0191\",\"9F09\":\"0002\",\"9B\":\"E800\",\"84\":\"A0000000041010\",\"9F36\":\"0169\",\"9F03\":\"000000000000\",\"9F07\":\"FF00\",\"9C\":\"00\",\"5F34\":\"49\",\"9F33\":\"60F8C8\",\"9F10\":\"0110A04009240000000000000000000000FF\",\"5F28\":\"0056\",\"9A\":\"200327\",\"9F26\":\"EC25FEE36CC702B3\",\"9F35\":\"22\",\"9F27\":\"80\",\"9F02\":\"000000010200\",\"82\":\"5900\",\"9F34\":\"1F0302\",\"9F1A\":\"0191\",\"9F37\":\"135F2B9B\",\"9F1E\":\"3057323030353032\",\"95\":\"0000008000\",\"9F08\":\"0002\",\"9F41\":\"00000009\"},\"expiration_date\":\"2512\",\"pan\":\"5413330089601042\",\"pos_entry_mode\":\"051\",\"systan\":9,\"track2\":\"5413330089601042\\u003d25122210123409172\",\"transaction_type\":\"purchase\",\"application_version\":\"Nexgo N5 HR attended v1.0.1\",\"authenticity_token\":\"NEXGO-N5/N500W200502\",\"random\":\"0tVfwuyZ7rNENi1eWg5hMcNsSWirg78B6UI/0E7G\\n\"}"
+
+  Generates the following authentication header (with iv="01b77cfe1e6efa3f")
+
+    "InfoSwitch-HCMAC-DES-SHA512 NEXGO-N5/N500W200502 Abd8/h5u+j9QFpOVF0laLgMePt77D+Qbh7ggO5ZIxuw1/cQdapRCG4JuhHDsscHOboOKOoE1ePkYLkVoikVY4r
+  D1hgEieChv"

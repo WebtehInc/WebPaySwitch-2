@@ -1,0 +1,26 @@
+db_maintenance_vacuum_analyze:
+    description: "Run VACUUM ANALYZE VERBOSE"
+    class: "SequelExtension::VacuumAnalyze"
+    cron: "0 1 * * * America/Curacao"
+
+
+cutover_Vidanova_EURONET:
+    description: "Formal cutover with EURONET, at midnight"
+    class: "Acquirer::SettlementWorker"
+    cron: "0 0 * * *  America/Curacao"
+    args: ["vidanova-pos", 0]
+
+
+<% if InfoSwitch.development_system? %>
+cutover_Vidanova_FDMS_POS:
+    description: "Formal cutover with FDMS-POS, at midnight"
+    class: "Acquirer::SettlementWorker"
+    cron: "0 0 * * *  America/Curacao"
+    args: ["vidanova-fdms-pos", 1, 'Girasol::VidanovaFdmsPosTransactionExport::Worker', '00:00 America/Curacao']
+
+cutover_Vidanova_FDMS_ECOMM:
+    description: "Formal cutover with FDMS-ECOMM, at midnight"
+    class: "Acquirer::SettlementWorker"
+    cron: "0 0 * * *  America/Curacao"
+    args: ["vidanova-fdms-ecomm", 0]
+<% end %>

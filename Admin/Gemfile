@@ -1,0 +1,127 @@
+source 'https://rubygems.org'
+
+ruby '2.7.6'
+
+# Bundle edge Rails instead: gem 'rails', github: 'rails/rails'
+gem 'rails', '6.1.7.6'
+# Use SCSS for stylesheets
+gem 'sass-rails'
+# Use Uglifier as compressor for JavaScript assets
+gem 'uglifier'
+gem 'sprockets', '~> 3.7'
+# Use CoffeeScript for .coffee assets and views
+gem 'coffee-rails' # , '~> 4.1.0'
+
+# THE reason for this project, ActiveAdmin & integrations:
+gem 'activeadmin', '~> 3.2'
+gem 'yarn' # aa dependency
+gem 'country_select'
+gem 'pundit'
+gem 'draper'
+gem 'money-rails'
+gem 'paper_trail'
+gem 'paper_trail-association_tracking'
+
+# Authentication
+gem 'devise'
+gem 'devise-security'
+gem 'autocomplete-off'
+gem 'rails_email_validator'
+gem 'devise-two-factor', '~> 4.0.2'
+gem 'rqrcode'
+
+# JWT Authentication for Rails
+gem 'knock'
+gem 'jwt'
+
+# Use jquery as the JavaScript library
+gem 'jquery-rails'
+# Turbolinks makes following links in your web application faster. Read more: https://github.com/rails/turbolinks
+gem 'turbolinks'
+# Build JSON APIs with ease. Read more: https://github.com/rails/jbuilder
+# gem 'jbuilder'#, '~> 2.0'
+# bundle exec rake doc:rails generates the API under doc/api.
+# gem 'sdoc'#, '~> 0.4.0', group: :doc
+
+# Use ActiveModel has_secure_password
+# gem 'bcrypt', '~> 3.1.7'
+
+# Use Puma as the app server
+gem 'puma', '~> 5', require: false
+gem 'dotenv-rails' # and dotenv for env-load
+
+# monitoring
+gem 'yabeda-puma-plugin'
+
+# SideKiq & SideKiq Admin
+gem 'sinatra', require: false
+gem 'sidekiq', '~> 6.5'
+gem 'sidekiq-scheduler', '~> 4'
+gem 'sidekiq-unique-jobs', '~> 7'
+gem 'redis'
+gem 'connection_pool'
+
+# for tests & seeds
+gem 'database_cleaner', require: false
+
+# Bread & Butter, to use local version see: https://bundler.io/v1.12/git.html#local-git-repos
+gem 'infosig-utils', git: 'https://github.com/info-sig/infosig-utils', branch: 'master'
+
+gem 'activeadmin_json_editor', git: 'https://github.com/info-sig/activeadmin_json_editor', branch: 'master'
+
+platforms :ruby do
+  gem 'pg'  # Postgres
+end
+
+# THE PRODUCTION GROUP
+group :production do
+  # gem 'heroku-deflater'           # Gzip
+  # gem 'puma_worker_killer', require: false # Watchdog for puma
+  # gem 'unicorn', require: false   # Web server
+  # gem 'rails_12factor'            # heroku integration
+end
+
+group :development, :test do
+  gem 'listen'
+
+  # Better IRB
+  gem 'pry-rails'
+
+  gem 'foreman', require: false
+  gem 'awesome_print'
+end
+
+group :test do
+  gem 'minitest-spec-rails'
+  gem 'capybara', "= 3.35.3"
+  gem 'launchy', require: false
+  gem 'm', require: false
+  gem 'minitest-parallel_fork', require: false
+  gem 'formulaic'
+  gem 'timecop'
+  gem 'silent_stream'
+  gem 'selenium-webdriver'
+  gem 'webdrivers', '~> 4.0'
+  gem 'minitest-stub-const'
+end
+
+group :development do
+  # Access an IRB console on exception pages or by using <%= console %> in views
+  gem 'web-console' # , '~> 2.0'
+
+  # Spring speeds up development by keeping your application running in the background. Read more: https://github.com/rails/spring
+  gem 'spring'
+
+  # Benchmarking suggestions
+  gem 'bullet'
+
+  gem 'solargraph', require: false
+  # same rubocop as in Gateway
+  gem "rubocop", "= 0.93.1", require: false
+end
+
+gem 'bootsnap', require: false
+
+gem 'kaminari' # , '~> 0.16.3' # lock this at 0.16 until the deprec warning goes away, it's annoying
+
+gem 'faraday'

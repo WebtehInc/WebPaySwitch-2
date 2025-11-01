@@ -1,0 +1,8 @@
+<mux class="org.jpos.q2.iso.QMUX" logger="Q2" name="VidanovaFdmsPos-mux">
+	<in>VidanovaFdmsPos-in</in>
+	<out>VidanovaFdmsPos-out</out>
+	<ready>VidanovaFdmsPos-channel.ready</ready>
+	<unhandled>VidanovaFdmsPos-channel.unhandled</unhandled>
+	<key>11, 41</key>
+	<!-- default settings -->
+</mux>

@@ -1,0 +1,10 @@
+<server class="org.jpos.q2.iso.QServer" logger="Q2" name="simulator_bank_10001">
+	<attr name="port" type="java.lang.Integer">10001</attr>
+	<channel class="org.jpos.iso.channel.NACChannel" packager="org.jpos.iso.packager.GenericPackager" header="6000000000">
+		<property name="packager-config" value="packager/Bank.xml" />
+	</channel>
+
+	<request-listener class="org.jpos.bsh.BSHRequestListener" logger="Q2">
+		<property name="source" value="cfg/serversimulator.bsh" />
+	</request-listener>
+</server>

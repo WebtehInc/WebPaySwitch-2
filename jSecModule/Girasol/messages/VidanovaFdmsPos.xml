@@ -1,0 +1,47 @@
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+	<comment>This is a comment</comment>
+	
+	<!-- The Terminal ID does not conform to the standard definition of alphanumeric fields:
+	it is right justified and zero-filled on the left. => to the length of 8 bytes -->
+
+	<!--  The Merchant ID does not conform to the standard definition of alphanumeric fields: 
+	it is right-justified and zero-filled on the left. => to the length of 15 bytes -->
+	
+	<entry key="logon">
+		<![CDATA[
+			<field id="0" value="0800" />
+			<field id="7" value="%date:MMddHHmmss%" />
+			<field id="11" value="%systan%" />
+			<field id="37" value="%systan:12%" />
+			<field id="41" value="00000000" />
+			<field id="42" value="000000000000000" />
+			<field id="70" value="0001" />
+		]]>
+	</entry>
+	
+	<entry key="echo">
+		<![CDATA[
+			<field id="0" value="0800" />
+			<field id="7" value="%date:MMddHHmmss%" />
+			<field id="11" value="%systan%" />
+			<field id="37" value="%systan:12%" />
+			<field id="41" value="00000000" />
+			<field id="42" value="000000000000000" />
+			<field id="70" value="0301" />
+		]]>
+	</entry>
+	
+	<entry key="logoff">
+		<![CDATA[
+			<field id="0" value="0800" />
+			<field id="7" value="%date:MMddHHmmss%" />
+			<field id="11" value="%systan%" />
+			<field id="37" value="%systan:12%" />
+			<field id="41" value="00000000" />
+			<field id="42" value="000000000000000" />
+			<field id="70" value="0002" />
+		]]>
+	</entry>
+	
+</properties>

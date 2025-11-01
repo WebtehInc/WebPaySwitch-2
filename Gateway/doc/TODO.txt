@@ -1,0 +1,17 @@
+[16:25:19] Miloš Marjanovič: there is also one thing I saw here in my code just now
+[16:25:58] Miloš Marjanovič: If NFC is used there are some special return codes from host that force the terminal to repeat transaction with chip automatically
+[16:26:12] Miloš Marjanovič: you would need to provide such value
+
+
+[16:30:21] Miloš Marjanovič: for SPDH it's case "82": return "Maximum number of times used";
+[16:30:38] Miloš Marjanovič: this forces me to redo with chip
+[16:30:42] Miloš Marjanovič: and case "201": return "Incorrect PIN";
+[16:30:50] Miloš Marjanovič: forces me to display screen
+[16:31:23] Miloš Marjanovič: I dont have any for ISO since we did nfc only in slovenia with SPDH
+
+
+How to tell if card supports EMV or not?
+
+[07:33:00] Miloš Marjanovič: Morning
+[07:33:02] Miloš Marjanovič: https://en.wikipedia.org/wiki/Magnetic_stripe_card
+[07:33:58] Miloš Marjanovič: after separator, 4 digits for expiration date. 5th char, if 2 or 6 then this card has chip

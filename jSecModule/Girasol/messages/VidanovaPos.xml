@@ -1,0 +1,32 @@
+<!DOCTYPE properties SYSTEM "http://java.sun.com/dtd/properties.dtd">
+<properties>
+	<comment>This is a comment</comment>
+	
+	<entry key="logon">
+		<![CDATA[
+			<field id="0" value="0800" />
+			<field id="7" value="%date:MMddHHmmss%" />
+			<field id="11" value="%systan%" />
+			<field id="70" value="001" />
+		]]>
+	</entry>
+	
+	<entry key="echo">
+		<![CDATA[
+			<field id="0" value="0800" />
+			<field id="7" value="%date:MMddHHmmss%" />
+			<field id="11" value="%systan%" />
+			<field id="70" value="301" />
+		]]>
+	</entry>
+	
+	<entry key="logoff">
+		<![CDATA[
+			<field id="0" value="0800" />
+			<field id="7" value="%date:MMddHHmmss%" />
+			<field id="11" value="%systan%" />	
+			<field id="70" value="002" />
+		]]>
+	</entry>
+	
+</properties>

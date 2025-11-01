@@ -1,0 +1,31 @@
+[
+  {"brand":"amex","issuer":"off-us","range":[34,34]},
+  {"brand":"amex","issuer":"off-us","range":[37,37]},
+
+  {"brand":"diners","issuer":"off-us","range":[30,30]},
+  {"brand":"diners","issuer":"off-us","range":[36,36]},
+  {"brand":"diners","issuer":"off-us","range":[38,38]},
+  {"brand":"diners","issuer":"off-us","range":[39,39]},
+  {"brand":"diners","issuer":"off-us","range":[36017503731327,36017503731327], "installments": true },
+
+  {"brand":"visa","issuer":"off-us","range":[4,4]},
+
+  {"brand":"master","issuer":"off-us","range":[51,55]},
+  {"brand":"master","issuer":"off-us","range":[22,27]},
+  {"brand":"maestro","issuer":"off-us","range":[2,2]},
+  {"brand":"maestro","issuer":"off-us","range":[50,50]},
+  {"brand":"maestro","issuer":"off-us","range":[56,58]},
+  {"brand":"maestro","issuer":"off-us","range":[6,6]},
+
+  {"brand":"jcb","issuer":"off-us","range":[35,35]},
+
+  {"brand":"discover","issuer":"off-us","range":[6011,6011]},
+  {"brand":"discover","issuer":"off-us","range":[622126,622925]},
+  {"brand":"discover","issuer":"off-us","range":[644,649]},
+  {"brand":"discover","issuer":"off-us","range":[65,65]},
+
+  {"brand":"dina","issuer":"off-us","range":[655670,655697]},
+  {"brand":"dina","issuer":"off-us","range":[657371,657398]},
+
+  {"brand":"unknown","issuer":"unknown","range":[0,9]}
+]

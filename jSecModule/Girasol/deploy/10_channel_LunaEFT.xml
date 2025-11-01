@@ -1,0 +1,23 @@
+<channel-adaptor name='LunaEFT-channel' logger="Q2">
+	<channel class="com.infosig.crypto.luna_eft.LunaEFTChannel" packager="com.infosig.crypto.luna_eft.LunaEFTPackager">
+	
+	                <!-- <DEBUG> -->
+                    <property name="packager-logger" value="Q2" />
+                    <property name="packager-realm" value="packager-debug" />
+                    <property name="logger" value="Q2" />
+                    <property name="realm" value="channel-debug" />
+                <!-- </DEBUG> -->
+	
+		<property name="host" value="127.0.0.1" />
+		<property name="port" value="9999" />
+		<property name="alternate-host" value="localhost" />
+        <property name="alternate-port" value="17400" />
+		<property name="timeout" value="30000" />
+	</channel>
+
+	<in>LunaEFT-out</in>
+	<out>LunaEFT-in</out>
+	<ready>LunaEFT-channel.ready</ready> <!-- this config does nothing, I put this here just to let you know during future brainf*ks -->
+
+	<reconnect-delay>10000</reconnect-delay>
+</channel-adaptor>

@@ -1,0 +1,48 @@
+# SQLite version 3.x
+#   gem install sqlite3
+#
+#   Ensure the SQLite 3 gem is defined in your Gemfile
+#   gem 'sqlite3'
+#
+default: &default
+  adapter: postgresql
+  encoding: UTF8
+  pool: 10
+  username: test
+  password: test
+  host: <%= ENV['POSTGRES_HOST'] || "localhost" %>
+
+# CREATE USER test WITH ENCRYPTED PASSWORD 'test';
+# CREATE DATABASE infoswitch_development OWNER test;
+development:
+  <<: *default
+  database: infoswitch_development
+  username: test
+  password: test
+  host: <%= ENV['POSTGRES_HOST'] || "localhost" %>
+# Warning: The database defined as "test" will be erased and
+# re-generated from your development database when you run "rake".
+# Do not set this db to the same as development or production.
+#test:
+#  <<: *default
+#  database: db/test.sqlite3
+#
+# CREATE USER test WITH ENCRYPTED PASSWORD 'test';
+# CREATE USER test_archive WITH ENCRYPTED PASSWORD 'test';
+# ALTER USER test_archive WITH SUPERUSER;
+# CREATE DATABASE infoswitch_test OWNER test;
+# CREATE DATABASE infoswitch_test_1 OWNER test;
+# CREATE DATABASE infoswitch_test_2 OWNER test;
+# CREATE DATABASE infoswitch_test_3 OWNER test;
+# CREATE DATABASE infoswitch_test_4 OWNER test;
+test:
+  <<: *default
+  database: infoswitch_test
+  username: test
+  password: test
+  host: <%= ENV['POSTGRES_HOST'] || "localhost" %>
+
+production:
+  <<: *default
+  database: infoswitch_production
+  pool: <%= ENV['MAX_THREADS'] || 4 %>

@@ -1,0 +1,81 @@
+source "https://rubygems.org"
+
+ruby "2.7.6"
+
+
+gem 'puma', '~> 5'
+gem 'roda'
+gem 'roda-basic-auth'
+gem 'nokogiri'
+gem 'faraday'
+gem 'json'
+gem 'dotenv'
+gem 'dry-struct'
+gem 'activesupport', '~> 6.1', require: false
+gem 'sequel'
+gem 'pg'
+gem 'pry', require: false
+gem 'concurrent-ruby-ext'
+gem 'gpgme'
+gem 'mail'
+gem 'net-sftp'
+gem 'ruby_dig' # remove once you upgrade to ruby 2.3
+
+# module specific stuff, require: false
+gem 'rubyzip', require: false
+
+# Sidekiq is not requirable via Bundler: https://github.com/info-sig/InfoSwitch/issues/212
+gem 'sidekiq', '~> 6.5', require: false
+gem 'sidekiq-scheduler', '~> 4', require: false
+gem 'sidekiq-unique-jobs', '~> 7', require: false
+gem 'redlock', require: false
+
+# Bread & Butter, to use local version see: https://bundler.io/v1.12/git.html#local-git-repos
+gem 'infosig-utils', git: 'https://github.com/info-sig/infosig-utils', branch: 'master'
+# you can use local gem like this
+# gem 'infosig-utils', path: "/infosig-utils"
+
+gem 'awesome_print'
+
+
+# QR code payments
+gem 'rqrcode'
+gem 'money'
+gem "sha3", ">= 1.0.5"
+
+# needed by net-ssh
+gem 'ed25519', "= 1.2.4"
+gem 'bcrypt_pbkdf', '~> 1.1'
+
+
+group :development, :test do
+  gem 'rake'
+  gem 'foreman', require: false
+  gem 'solargraph', require: false
+  gem 'guard', require: false
+  gem 'guard-minitest', require: false
+  gem "mocha"
+end
+
+group :test do
+  gem 'minitest', "=5.13" # Remove version lock when this goes away: https://github.com/rails/rails/issues/38342
+  gem 'minitest-parallel_fork', require: false
+  gem 'rack-test'
+  gem 'webmock'
+  gem 'm' # , '~> 1.5.0'
+  gem 'timecop'
+  gem 'minitest-stub-const', '~> 0.6'
+  gem 'minitest-focus', require: false
+  gem "minitest-stub_any_instance"
+  gem 'pry-byebug', require: false
+  gem 'rspec', require: false
+  # doesn't really work, can't use tags
+  # gem 'minispec-metadata', require: false
+  # WARNING: If you uncomment this, this will cause tests to fail, even if you didn't require
+  # it anywhere, see https://github.com/info-sig/InfoSwitch/issues/625
+  # gem 'minitest-reporters', require: false
+
+end
+
+# Server
+gem 'yabeda-puma-plugin', require: false

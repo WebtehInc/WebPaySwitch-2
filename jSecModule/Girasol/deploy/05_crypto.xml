@@ -1,0 +1,9 @@
+<crypto-interface class="org.jpos.q2.http_gateway.crypto.KeyStoreCryptoApi" logger="Q2" name="crypto-interface">
+	<property name="keystore-provider-name" value="JCEKS" />
+	<property name="provider-name" value="SunJCE" />
+	<!-- PIN is 1234 in tests -->
+	<property name="pin"           value="2bbe67e422c436f981c5f7b213639543c8191b9b52bb314ed19a82a0a941b537" />
+	<property name="pin-crypto"    value="com.girasol.crypto.KeyStorePin" />
+	<property name="key-pin"       value="none" />
+	<property name="keystore-path" value="./cfg/crypto-development.jks" />
+</crypto-interface>

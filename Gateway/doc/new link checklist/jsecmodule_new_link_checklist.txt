@@ -1,0 +1,28 @@
+InstallationName = name of installation
+LinkName = i.e. Bank, DinersPos, ...
+
+All files are copied, but 05_message_logger && 90_jetty.xml need to be actually *merged* thoughtfully and add just the relevant parts.
+
+  1. make sure masking is OK, 
+  2. no "double logging" (meaning raw message traces from the channel config + the masked logging from message logger)
+  3. ...
+
+ jSecModule/installations/InstallationName/src/dist/deploy/05_message_logger.xml                  |   10 +
+ jSecModule/installations/InstallationName/src/dist/deploy/90_jetty.xml                           | 3 +++
+  
+ jSecModule/installations/InstallationName/src/dist/deploy/07_LinkName_protocol.xml               |    9 +
+ jSecModule/installations/InstallationName/src/dist/deploy/10_9005_to_LinkName.xml                |   11 +
+ jSecModule/installations/InstallationName/src/dist/deploy/10_channel_LinkName.xml                |   27 ++
+ jSecModule/installations/InstallationName/src/dist/deploy/20_mux_LinkName.xml                    |    8 +
+ jSecModule/installations/InstallationName/src/dist/deploy/25_logon_manager_LinkName.xml          |   14 +
+ jSecModule/installations/InstallationName/src/dist/messages/LinkName.xml                         |   38 +++
+ jSecModule/installations/InstallationName/src/dist/packager/LinkName.xml                         | 1123 ++++++++++......+++++++++++++++
+ jSecModule/installations/InstallationName/src/main/java/com/infosig/channel/LinkNameChannel.java |  139 +++++++++
+
+Additionally, when going to production:
+
+1. in the 10_channel* config make sure debug traces are off and the IP addresses are set
+2. in config/scheduler.yml and grr wherever you put it you need to remove "if development_system?"
+3. set the PGP_KEY env variable and the SFTP env variable
+4. create acquirer
+5. run in console: Acquirer::SettlementWorker['acquirer-logid', 0]

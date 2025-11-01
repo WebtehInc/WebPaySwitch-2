@@ -1,0 +1,18 @@
+@startuml
+
+interface jSecModuleHaProxy
+together {
+  component jSecModule1
+  component jSecModule2
+}
+
+jSecModuleHaProxy -down-> jSecModule1
+jSecModuleHaProxy -down-> jSecModule2
+
+component InfoSwitch1
+InfoSwitch1 -down-> jSecModule1 : ISO8583 link\n(Acquirers jsecmodule_url)
+InfoSwitch1 -down-> jSecModule2 : ISO8583 link\n(Acquirers jsecmodule_url)
+
+InfoSwitch1 --> jSecModuleHaProxy : ONLY CRYPTO\n(.env CRYPTO_URL)
+
+@enduml

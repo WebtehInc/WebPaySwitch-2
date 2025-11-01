@@ -1,0 +1,18 @@
+<channel-adaptor name='simulator-bank-channel' logger="Q2">
+	<channel class="org.jpos.iso.channel.NACChannel" packager="org.jpos.iso.packager.GenericPackager" header="6000000000">
+		<property name="packager-config" value="packager/Bank.xml" />
+		<property name="host" value="localhost" />
+		<property name="port" value="10000" />
+		<property name="alternate-host" value="localhost" />
+		<property name="alternate-port" value="10001" />
+		
+		<property name="timeout" value="65000" />
+		<property name="round-robin" value="true" />
+	</channel>
+
+	<in>Bank-out</in>
+	<out>Bank-in</out>
+	<ready>simulator-bank-channel.ready</ready> <!-- this config does nothing, I put this here just to let you know during future brainf*ks -->
+
+	<reconnect-delay>10000</reconnect-delay>
+</channel-adaptor>
